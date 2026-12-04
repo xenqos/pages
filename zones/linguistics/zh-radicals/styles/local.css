@@ -2,7 +2,14 @@
 
 #idContent
 {
-  text-align:           center;
+  margin:               1.500rem 0.000rem 0.000rem 0.000rem;
+  padding:              1.000rem 0.000rem 2.000rem 0.600rem;
+  text-align:           left;
+}
+
+h1
+{
+  margin-left:          0.600rem;
 }
 
 /*--------------------------------------------------------------------------------------------------*/
