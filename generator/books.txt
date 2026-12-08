@@ -8,12 +8,13 @@ philosophy/dao-de-jing-zh         ;  0  ;  Dao De Jing (zh)
 philosophy/stratagems             ;  0  ;  Stratagems
 philosophy/tai-ji-fu-zhong-wen    ;  0  ;  Tai Ji - Fu Zhong Wen
 philosophy/tai-ji-moy-lin-shin    ;  0  ;  Tai Ji - Moy Lin Shin
-philosophy/yi-jing                ;  1  ;  Yi Jing
+philosophy/yi-jing                ;  0  ;  Yi Jing
 
 #-----------------------------------------------------------------------------
 #  Linguistics - Chinese
 #-----------------------------------------------------------------------------
 
+linguistics/zh-core               ;  1  ;  Core
 linguistics/zh-lexicon            ;  0  ;  Lexicon
 linguistics/zh-grammar            ;  0  ;  Grammar
 linguistics/zh-strokes            ;  0  ;  Strokes
@@ -40,12 +41,12 @@ linguistics/en-verbs-phrasal      ;  0  ;  Phrasal Verbs
 
 linguistics/de-phonetics          ;  0  ;  Phonetik
 linguistics/de-grammar            ;  0  ;  Grammatik
-linguistics/de-words              ;  0  ;  Слова
-linguistics/de-nouns              ;  0  ;  Существительные
-linguistics/de-adverbs            ;  0  ;  Наречия
-linguistics/de-verbs              ;  0  ;  Глаголы
-linguistics/de-strong-verbs       ;  0  ;  Сильные глаголы
-linguistics/de-conversations      ;  0  ;  Разговоры
+linguistics/de-words              ;  0  ;  Wörter
+linguistics/de-nouns              ;  0  ;  Nomen
+linguistics/de-adverbs            ;  0  ;  Adverbien
+linguistics/de-verbs              ;  0  ;  Verben
+linguistics/de-strong-verbs       ;  0  ;  Starken Verben
+linguistics/de-conversations      ;  0  ;  Gespräche
 
 #-----------------------------------------------------------------------------
 #  Linguistics - Български

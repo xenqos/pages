@@ -298,6 +298,7 @@ sub get_markdown
   # Linguistics Styles
   #---------------------------------------------------------
 
+  $source_content =~ s/^\|(.*?)\|(.*?)\|(.*?)\|(.*?)$/<p class='r'>$1<\/p><p class='z1'>$2<\/p><p class='z2'>$3<\/p><p class='z3'>$4<\/p>\n/mg;
   $source_content =~ s/^\|(.*?)\|(.*?)\|(.*?)$/<p class='r'>$1<\/p><p class='x'>$2<\/p><p class='y'>$3<\/p>\n/mg;
   $source_content =~ s/^\|\|(.*?)\|(.*?)\|(.*?)$/<p class='r'>$1<\/p><p class='x'>$2<\/p><p class='y'>$3<\/p>\n/mg;
   $source_content =~ s/\|\|(.*?)\n(.*?)\n/<p class='r'>$1<\/p><p class='y'>$2<\/p>\n/mg;

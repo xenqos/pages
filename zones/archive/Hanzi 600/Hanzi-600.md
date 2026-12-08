@@ -36,7 +36,7 @@ After procesing ten hanzi output '---' on a separate line.
 ==================================================
 
 Check pinyin of each hanzi in the attached file. Add the translation in Russian after the English translation. Pipe is the delimiter.  Keep the Russian translation to one-two words.
-If you can use the Russian translation from БКРС (Большой Китайско Русслий Словарь) https://bkrs.info/
+If you can use the Russian translation from БКРС (Большой Китайско Руссkий Словарь) https://bkrs.info/
 Keep the Russian translation to one-two words. Add words only when you deal with quantifiers.
 
 ==================================================

@@ -845,10 +845,50 @@ span[class^=clNav]:active
   padding:              0.000rem 0.000rem 0.000rem 0.500rem;
 }
 
+.z
+{
+  color:                light-dark(#000000, #cccccc);
+  margin:               0.000rem 0.000rem 0.000rem 1.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
 .y
 {
   color:                light-dark(#000000, #cccccc);
   margin:               0.000rem 0.000rem 1.000rem 1.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+/*--------------------------------------------------------------------------*/
+/* Linguistics Styles                                                       */
+/*--------------------------------------------------------------------------*/
+
+/*
+| | | |
+*/
+
+.z1
+{
+/*
+  color:                light-dark(#0c6a78, #999999);
+  color:                light-dark(#0090a0, #86d3dc);
+*/
+  color:                light-dark(#777777, #999999);
+  margin:              -1.000rem 0.000rem 0.000rem 0.600rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+.z2
+{
+  color:                light-dark(#000000, #cccccc);
+  margin:               0.000rem 0.000rem 0.000rem 1.200rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+.z3
+{
+  color:                light-dark(#000000, #cccccc);
+  margin:               0.000rem 0.000rem 2.000rem 1.200rem;
   padding:              0.000rem 0.000rem 0.000rem 0.000rem;
 }
 
