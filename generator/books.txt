@@ -14,8 +14,8 @@ philosophy/yi-jing                ;  0  ;  Yi Jing
 #  Linguistics - Chinese
 #-----------------------------------------------------------------------------
 
-linguistics/zh-core               ;  1  ;  Core
-linguistics/zh-lexicon            ;  0  ;  Lexicon
+linguistics/zh-core               ;  0  ;  Core
+linguistics/zh-lexicon            ;  1  ;  Лексика
 linguistics/zh-grammar            ;  0  ;  Grammar
 linguistics/zh-strokes            ;  0  ;  Strokes
 linguistics/zh-groups             ;  0  ;  Groups
