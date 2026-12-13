@@ -1,0 +1,17 @@
+[core]
+repositoryformatversion = 0
+filemode = true
+bare = false
+logallrefupdates = true
+worktree = /mnt/data/Pages
+[remote "origin"]
+url = git@github.com:xenqos/pages.git
+fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "main"]
+remote = origin
+merge = refs/heads/main
+[user]
+name = xenqos
+email = 169744738+xenqos@users.noreply.github.com
+[log]
+date = format:%d.%m.%y %H:%M:%S
