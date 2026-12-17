@@ -253,7 +253,14 @@ function fncOnLoad(objParameter)
   if (!strHanzi) return;
 
 //  window.location.href = './zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
-  window.location.href = window.location.origin + '/zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
+
+//  const basePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
+//  window.location.href = basePath + '/zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
+
+  const strLocationPathname = window.location.pathname;
+  const strZonesAt = strLocationPathname.indexOf('/zones/');
+  const strBasePath = strZonesAt >= 0 ? strLocationPathname.slice(0, strZonesAt) : strLocationPathname.slice(0, strLocationPathname.lastIndexOf('/'));
+  window.location.href = strBasePath + '/zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
 }
 
 /*--------------------------------------------------------------------------*/
