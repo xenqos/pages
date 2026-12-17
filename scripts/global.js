@@ -377,6 +377,7 @@ async function fncProcessHanzi()
     fncSetText('idHanziEtymologySemantic',  objData.etymology && objData.etymology.semantic);
     fncSetText('idHanziEtymologyPhonetic',  objData.etymology && objData.etymology.phonetic);
     fncSetText('idHanziEtymologyHint',      objData.etymology && objData.etymology.hint);
+    fncSetText('idHanziOrder',              objData.order);
 
     const strPinyin = objData.pinyin && objData.pinyin[0];
     const objSound  = document.getElementById('idHanziSound');
