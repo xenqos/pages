@@ -233,7 +233,7 @@ span[class^=clNav]
   font-weight:          normal;
   position:             relative;
   top:                  0.000rem;
-  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
+  margin:               0.000rem 0.400rem 0.000rem 0.400rem;
   padding:              0.000rem 0.000rem 0.000rem 0.000rem;
 }
 
@@ -282,14 +282,14 @@ span[class^=clNav]
 
 #idTranslationEn
 {
-  margin:               0.000rem 0.000rem 0.000rem -0.400rem;
+  margin:               1.000rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
   text-transform:       lowercase;
 }
 
 #idTranslationRu
 {
-  margin:               0.000rem 0.000rem 0.000rem -0.400rem;
+  margin:               1.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
   text-transform:       lowercase;
 }
@@ -314,14 +314,14 @@ span[class^=clNav]
 
 #idEtymologyHintEn
 {
-  margin:               0.600rem 0.000rem 0.000rem -0.400rem;
+  margin:               0.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
   text-transform:       lowercase;
 }
 
 #idEtymologyHintRu
 {
-  margin:               0.600rem 0.000rem 0.000rem -0.400rem;
+  margin:               0.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
   text-transform:       lowercase;
 }
@@ -348,7 +348,7 @@ span[class^=clNav]
 
 #idEtymology
 {
-  margin:               0.600rem 0.000rem 0.000rem -0.400rem;
+  margin:               0.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
 }
 
