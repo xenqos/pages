@@ -7,8 +7,7 @@
   <link rel='icon' type='image/x-icon' href='../../../../favicon.ico'>
   <link rel='stylesheet' media='screen' href='../../../../styles/global.css'>
   <link rel='stylesheet' media='screen' href='../styles/local.css'>
-  <script defer src='../../../../scripts/jquery-1.11.1.min.js'></script>
-  <script defer src='../../../../scripts/hanzi-writer.js'></script>
+  <script defer src='../../../../scripts/hanzi-writer.min.js'></script>
   <script defer src='../../../../scripts/global.js'></script>
   <script defer src='../scripts/local.js'></script>
 </head>
@@ -32,59 +31,60 @@
 </div>
 <div id='idContent'>
 
-<div id='idGridTargetWrapper'>
-<svg xmlns='http://www.w3.org/2000/svg' width='280' height='280' id='idGridTarget'>
-  <line class='clGridOuter' x1='000' y1='000' x2='280' y2='000'></line>
-  <line class='clGridOuter' x1='280' y1='000' x2='280' y2='280'></line>
-  <line class='clGridOuter' x1='280' y1='280' x2='000' y2='280'></line>
-  <line class='clGridOuter' x1='000' y1='280' x2='000' y2='000'></line>
+<div id='idHanzi'></div>
 
-  <line class='clGridInner' x1='000' y1='000' x2='280' y2='280'></line>
-  <line class='clGridInner' x1='280' y1='000' x2='000' y2='280'></line>
-  <line class='clGridInner' x1='140' y1='000' x2='140' y2='280'></line>
-  <line class='clGridInner' x1='000' y1='140' x2='280' y2='140'></line>
-</svg>
-<br>
-<span id='idHanziCharacter'          class='clHanziInfoText zh'></span>
-<span id='idHanziPinyin'             class='clHanziInfoText'></span>
+<div id='idGridTargetWrapper'>
+  <svg xmlns='http://www.w3.org/2000/svg' width='280' height='280' id='idGridTarget'>
+    <line class='clGridOuter' x1='000' y1='000' x2='280' y2='000'></line>
+    <line class='clGridOuter' x1='280' y1='000' x2='280' y2='280'></line>
+    <line class='clGridOuter' x1='280' y1='280' x2='000' y2='280'></line>
+    <line class='clGridOuter' x1='000' y1='280' x2='000' y2='000'></line>
+
+    <line class='clGridInner' x1='000' y1='000' x2='280' y2='280'></line>
+    <line class='clGridInner' x1='280' y1='000' x2='000' y2='280'></line>
+    <line class='clGridInner' x1='140' y1='000' x2='140' y2='280'></line>
+    <line class='clGridInner' x1='000' y1='140' x2='280' y2='140'></line>
+  </svg>
+
+  <div id='idForm'>
+    <span id='idDecomposition' class='zh'></span><span id='idSpaceDot01'></span><span id='idRadical' class='zh'></span>
+  </div>
+
+  <div id='idMeaning'>
+    <span id='idZi' class='zh'></span>
+    <span id='idZiType'></span>
+    <span id='idZiAlternative' class='zh'></span>
+    <span id='idSpaceDot02'></span>
+    <span id='idZiVariant' class='zh'></span>
+    <span id='idPinyin'></span>
+    <span id='idZiDict'></span>
+  </div>
 
 </div>
 
-<div id='idHanzi'></div>
+<div id='idTranslationEn'></div>
+<!--
+<div id='idTranslationRu'></div>
+-->
 
-<div                                class='clHanziInfoHeader'>character:</div>
-
-
-<div                                class='clHanziInfoHeader'>pinyin:</div>
-
-
-<div                                class='clHanziInfoHeader'>definition:&emsp;<span id='idHanziBKRS'></span></div>
-<div id='idHanziDefinition'         class='clHanziInfoText'></div>
-
-<div                                class='clHanziInfoHeader'>order:</div>
-<div id='idHanziOrder'              class='clHanziInfoText'></div>
-
-<div                                class='clHanziInfoHeader'>radical:</div>
-<div id='idHanziRadical'            class='clHanziInfoText zh'></div>
-
-<div                                class='clHanziInfoHeader'>hint:</div>
-<div id='idHanziEtymologyHint'      class='clHanziInfoText'></div>
-
-<div                                class='clHanziInfoHeader'>decomposition:</div>
-<div id='idHanziDecomposition'      class='clHanziInfoText zh'></div>
-
-<div                                class='clHanziInfoHeader'>etymology type:</div>
-<div id='idHanziEtymologyType'      class='clHanziInfoText'></div>
-
-<div                                class='clHanziInfoHeader'>etymology phonetic:</div>
-<div id='idHanziEtymologyPhonetic'  class='clHanziInfoText zh'></div>
-
-<div                                class='clHanziInfoHeader'>etymology semantic:</div>
-<div id='idHanziEtymologySemantic'  class='clHanziInfoText zh'></div>
+<div id='idEtymologyHintEn'></div>
 
 <!--
-<div                                class='clHanziInfoHeader'>tone:</div>
-<div id='idHanziTone'               class='clHanziInfoText'></div>
+<div id='idEtymologyHintRu'></div>
+-->
+
+<div id='idEtymology'>
+  <span id='idEtymologyType'></span><span id='idEtymologySemantic'></span><span id='idEtymologyPhonetic'></span>
+</div>
+
+<!--
+pictophonetic фоноидеограмма                6966
+ideographic   идеограмма                    1840
+pictographic  пиктограмма                    227
+
+фоноидеограмма — составной смысл (semantic) + произношение (phonetic)
+пиктограмма — рисунок
+идеограмма —  абстракция).
 -->
 
 </div>

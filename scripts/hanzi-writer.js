@@ -1,2834 +1,2784 @@
-/*!
- * Hanzi Writer v2.2.2
- * https://chanind.github.io/hanzi-writer
+/**
+ * Hanzi Writer v3.7.3 | https://chanind.github.io/hanzi-writer
  */
-(function webpackUniversalModuleDefinition(root, factory) {
-	if(typeof exports === 'object' && typeof module === 'object')
-		module.exports = factory();
-	else if(typeof define === 'function' && define.amd)
-		define([], factory);
-	else if(typeof exports === 'object')
-		exports["HanziWriter"] = factory();
-	else
-		root["HanziWriter"] = factory();
-})(typeof self !== 'undefined' ? self : this, function() {
-return /******/ (function(modules) { // webpackBootstrap
-/******/ 	// The module cache
-/******/ 	var installedModules = {};
-/******/
-/******/ 	// The require function
-/******/ 	function __webpack_require__(moduleId) {
-/******/
-/******/ 		// Check if module is in cache
-/******/ 		if(installedModules[moduleId]) {
-/******/ 			return installedModules[moduleId].exports;
-/******/ 		}
-/******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = installedModules[moduleId] = {
-/******/ 			i: moduleId,
-/******/ 			l: false,
-/******/ 			exports: {}
-/******/ 		};
-/******/
-/******/ 		// Execute the module function
-/******/ 		modules[moduleId].call(module.exports, module, module.exports, __webpack_require__);
-/******/
-/******/ 		// Flag the module as loaded
-/******/ 		module.l = true;
-/******/
-/******/ 		// Return the exports of the module
-/******/ 		return module.exports;
-/******/ 	}
-/******/
-/******/
-/******/ 	// expose the modules object (__webpack_modules__)
-/******/ 	__webpack_require__.m = modules;
-/******/
-/******/ 	// expose the module cache
-/******/ 	__webpack_require__.c = installedModules;
-/******/
-/******/ 	// define getter function for harmony exports
-/******/ 	__webpack_require__.d = function(exports, name, getter) {
-/******/ 		if(!__webpack_require__.o(exports, name)) {
-/******/ 			Object.defineProperty(exports, name, {
-/******/ 				configurable: false,
-/******/ 				enumerable: true,
-/******/ 				get: getter
-/******/ 			});
-/******/ 		}
-/******/ 	};
-/******/
-/******/ 	// getDefaultExport function for compatibility with non-harmony modules
-/******/ 	__webpack_require__.n = function(module) {
-/******/ 		var getter = module && module.__esModule ?
-/******/ 			function getDefault() { return module['default']; } :
-/******/ 			function getModuleExports() { return module; };
-/******/ 		__webpack_require__.d(getter, 'a', getter);
-/******/ 		return getter;
-/******/ 	};
-/******/
-/******/ 	// Object.prototype.hasOwnProperty.call
-/******/ 	__webpack_require__.o = function(object, property) { return Object.prototype.hasOwnProperty.call(object, property); };
-/******/
-/******/ 	// __webpack_public_path__
-/******/ 	__webpack_require__.p = "";
-/******/
-/******/ 	// Load entry module and return exports
-/******/ 	return __webpack_require__(__webpack_require__.s = 9);
-/******/ })
-/************************************************************************/
-/******/ ([
-/* 0 */
-/***/ (function(module, exports, __webpack_require__) {
 
-"use strict";
-/* WEBPACK VAR INJECTION */(function(global) {
+var HanziWriter = (function () {
+  'use strict';
 
-var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol" ? function (obj) { return typeof obj; } : function (obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; };
+  var _globalObj$requestAni, _globalObj$cancelAnim, _globalObj$navigator; // hacky way to get around rollup not properly setting `global` to `window` in browser
 
-function emptyFunc() {}
 
-var performanceNow = global.performance && function () {
-  return global.performance.now();
-} || function () {
-  return Date.now();
-};
-var requestAnimationFrame = global.requestAnimationFrame || function (callback) {
-  return setTimeout(function () {
-    return callback(performanceNow());
-  }, 1000 / 60);
-};
-var cancelAnimationFrame = global.cancelAnimationFrame || clearTimeout;
-
-// Object.assign polyfill, because IE :/
-var _assign = function _assign(target) {
-  var overrideTarget = Object(target);
-
-  for (var _len = arguments.length, overrides = Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
-    overrides[_key - 1] = arguments[_key];
+  const globalObj = typeof window === 'undefined' ? global : window;
+  const performanceNow = globalObj.performance && (() => globalObj.performance.now()) || (() => Date.now());
+  const requestAnimationFrame = ((_globalObj$requestAni = globalObj.requestAnimationFrame) === null || _globalObj$requestAni === void 0 ? void 0 : _globalObj$requestAni.bind(globalObj)) || (callback => setTimeout(() => callback(performanceNow()), 1000 / 60));
+  const cancelAnimationFrame = ((_globalObj$cancelAnim = globalObj.cancelAnimationFrame) === null || _globalObj$cancelAnim === void 0 ? void 0 : _globalObj$cancelAnim.bind(globalObj)) || clearTimeout; // Object.assign polyfill, because IE :/
+  function arrLast(arr) {
+    return arr[arr.length - 1];
   }
+  const fixIndex = (index, length) => {
+    // helper to handle negative indexes in array indices
+    if (index < 0) {
+      return length + index;
+    }
 
-  overrides.forEach(function (override) {
-    if (override != null) {
-      for (var key in override) {
-        if (Object.prototype.hasOwnProperty.call(override, key)) {
-          overrideTarget[key] = override[key];
+    return index;
+  };
+  const selectIndex = (arr, index) => {
+    // helper to select item from array at index, supporting negative indexes
+    return arr[fixIndex(index, arr.length)];
+  };
+  function copyAndMergeDeep(base, override) {
+    const output = { ...base
+    };
+
+    for (const key in override) {
+      const baseVal = base[key];
+      const overrideVal = override[key];
+
+      if (baseVal === overrideVal) {
+        continue;
+      }
+
+      if (baseVal && overrideVal && typeof baseVal === 'object' && typeof overrideVal === 'object' && !Array.isArray(overrideVal)) {
+        output[key] = copyAndMergeDeep(baseVal, overrideVal);
+      } else {
+        // @ts-ignore
+        output[key] = overrideVal;
+      }
+    }
+
+    return output;
+  }
+  /** basically a simplified version of lodash.get, selects a key out of an object like 'a.b' from {a: {b: 7}} */
+
+  function inflate(scope, obj) {
+    const parts = scope.split('.');
+    const final = {};
+    let current = final;
+
+    for (let i = 0; i < parts.length; i++) {
+      const cap = i === parts.length - 1 ? obj : {};
+      current[parts[i]] = cap;
+      current = cap;
+    }
+
+    return final;
+  }
+  let count = 0;
+  function counter() {
+    count++;
+    return count;
+  }
+  function average(arr) {
+    const sum = arr.reduce((acc, val) => val + acc, 0);
+    return sum / arr.length;
+  }
+  function colorStringToVals(colorString) {
+    const normalizedColor = colorString.toUpperCase().trim(); // based on https://stackoverflow.com/a/21648508
+
+    if (/^#([A-F0-9]{3}){1,2}$/.test(normalizedColor)) {
+      let hexParts = normalizedColor.substring(1).split('');
+
+      if (hexParts.length === 3) {
+        hexParts = [hexParts[0], hexParts[0], hexParts[1], hexParts[1], hexParts[2], hexParts[2]];
+      }
+
+      const hexStr = `${hexParts.join('')}`;
+      return {
+        r: parseInt(hexStr.slice(0, 2), 16),
+        g: parseInt(hexStr.slice(2, 4), 16),
+        b: parseInt(hexStr.slice(4, 6), 16),
+        a: 1
+      };
+    }
+
+    const rgbMatch = normalizedColor.match(/^RGBA?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*(\d*\.?\d+))?\)$/);
+
+    if (rgbMatch) {
+      return {
+        r: parseInt(rgbMatch[1], 10),
+        g: parseInt(rgbMatch[2], 10),
+        b: parseInt(rgbMatch[3], 10),
+        // @ts-expect-error ts-migrate(2554) FIXME: Expected 1 arguments, but got 2.
+        a: parseFloat(rgbMatch[4] || 1, 10)
+      };
+    }
+
+    throw new Error(`Invalid color: ${colorString}`);
+  }
+  const trim = string => string.replace(/^\s+/, '').replace(/\s+$/, ''); // return a new array-like object with int keys where each key is item
+  // ex: objRepeat({x: 8}, 3) === {0: {x: 8}, 1: {x: 8}, 2: {x: 8}}
+
+  function objRepeat(item, times) {
+    const obj = {};
+
+    for (let i = 0; i < times; i++) {
+      obj[i] = item;
+    }
+
+    return obj;
+  } // similar to objRepeat, but takes in a callback which is called for each index in the object
+
+  function objRepeatCb(times, cb) {
+    const obj = {};
+
+    for (let i = 0; i < times; i++) {
+      obj[i] = cb(i);
+    }
+
+    return obj;
+  }
+  const ua = ((_globalObj$navigator = globalObj.navigator) === null || _globalObj$navigator === void 0 ? void 0 : _globalObj$navigator.userAgent) || '';
+  const isMsBrowser = ua.indexOf('MSIE ') > 0 || ua.indexOf('Trident/') > 0 || ua.indexOf('Edge/') > 0; // eslint-disable-next-line @typescript-eslint/no-empty-function
+
+  const noop = () => {};
+
+  class RenderState {
+    constructor(character, options, onStateChange = noop) {
+      this._mutationChains = [];
+      this._onStateChange = onStateChange;
+      this.state = {
+        options: {
+          drawingFadeDuration: options.drawingFadeDuration,
+          drawingWidth: options.drawingWidth,
+          drawingColor: colorStringToVals(options.drawingColor),
+          strokeColor: colorStringToVals(options.strokeColor),
+          outlineColor: colorStringToVals(options.outlineColor),
+          radicalColor: colorStringToVals(options.radicalColor || options.strokeColor),
+          highlightColor: colorStringToVals(options.highlightColor)
+        },
+        character: {
+          main: {
+            opacity: options.showCharacter ? 1 : 0,
+            strokes: {}
+          },
+          outline: {
+            opacity: options.showOutline ? 1 : 0,
+            strokes: {}
+          },
+          highlight: {
+            opacity: 1,
+            strokes: {}
+          }
+        },
+        userStrokes: null
+      };
+
+      for (let i = 0; i < character.strokes.length; i++) {
+        this.state.character.main.strokes[i] = {
+          opacity: 1,
+          displayPortion: 1
+        };
+        this.state.character.outline.strokes[i] = {
+          opacity: 1,
+          displayPortion: 1
+        };
+        this.state.character.highlight.strokes[i] = {
+          opacity: 0,
+          displayPortion: 1
+        };
+      }
+    }
+
+    overwriteOnStateChange(onStateChange) {
+      this._onStateChange = onStateChange;
+    }
+
+    updateState(stateChanges) {
+      const nextState = copyAndMergeDeep(this.state, stateChanges);
+
+      this._onStateChange(nextState, this.state);
+
+      this.state = nextState;
+    }
+
+    run(mutations, options = {}) {
+      const scopes = mutations.map(mut => mut.scope);
+      this.cancelMutations(scopes);
+      return new Promise(resolve => {
+        const mutationChain = {
+          _isActive: true,
+          _index: 0,
+          _resolve: resolve,
+          _mutations: mutations,
+          _loop: options.loop,
+          _scopes: scopes
+        };
+
+        this._mutationChains.push(mutationChain);
+
+        this._run(mutationChain);
+      });
+    }
+
+    _run(mutationChain) {
+      if (!mutationChain._isActive) {
+        return;
+      }
+
+      const mutations = mutationChain._mutations;
+
+      if (mutationChain._index >= mutations.length) {
+        if (mutationChain._loop) {
+          mutationChain._index = 0; // eslint-disable-line no-param-reassign
+        } else {
+          mutationChain._isActive = false; // eslint-disable-line no-param-reassign
+
+          this._mutationChains = this._mutationChains.filter(chain => chain !== mutationChain); // The chain is done - resolve the promise to signal it finished successfully
+
+          mutationChain._resolve({
+            canceled: false
+          });
+
+          return;
+        }
+      }
+
+      const activeMutation = mutationChain._mutations[mutationChain._index];
+      activeMutation.run(this).then(() => {
+        if (mutationChain._isActive) {
+          mutationChain._index++; // eslint-disable-line no-param-reassign
+
+          this._run(mutationChain);
+        }
+      });
+    }
+
+    _getActiveMutations() {
+      return this._mutationChains.map(chain => chain._mutations[chain._index]);
+    }
+
+    pauseAll() {
+      this._getActiveMutations().forEach(mutation => mutation.pause());
+    }
+
+    resumeAll() {
+      this._getActiveMutations().forEach(mutation => mutation.resume());
+    }
+
+    cancelMutations(scopesToCancel) {
+      for (const chain of this._mutationChains) {
+        for (const chainId of chain._scopes) {
+          for (const scopeToCancel of scopesToCancel) {
+            if (chainId.startsWith(scopeToCancel) || scopeToCancel.startsWith(chainId)) {
+              this._cancelMutationChain(chain);
+            }
+          }
         }
       }
     }
-  });
-  return overrideTarget;
-};
 
-var assign = Object.assign || _assign;
-
-var arrLast = function arrLast(arr) {
-  return arr[arr.length - 1];
-};
-
-function copyAndMergeDeep(base, override) {
-  var output = assign({}, base);
-  for (var key in override) {
-    // eslint-disable-line guard-for-in
-    // skipping hasOwnProperty check for performance reasons - we shouldn't be passing any objects
-    // in here that aren't plain objects anyway and this is a hot code path
-    var baseVal = base[key];
-    var overrideVal = override[key];
-    if (baseVal === overrideVal) continue; // eslint-disable-line no-continue
-    if (baseVal && overrideVal && (typeof baseVal === 'undefined' ? 'undefined' : _typeof(baseVal)) === 'object' && (typeof overrideVal === 'undefined' ? 'undefined' : _typeof(overrideVal)) === 'object' && !Array.isArray(overrideVal)) {
-      output[key] = copyAndMergeDeep(baseVal, overrideVal);
-    } else {
-      output[key] = overrideVal;
+    cancelAll() {
+      this.cancelMutations(['']);
     }
-  }
-  return output;
-}
 
-function inflate(scope, obj) {
-  var parts = scope.split('.');
-  var final = {};
-  var current = final;
-  for (var i = 0; i < parts.length; i++) {
-    var cap = i === parts.length - 1 ? obj : {};
-    current[parts[i]] = cap;
-    current = cap;
-  }
-  return final;
-}
+    _cancelMutationChain(mutationChain) {
+      var _mutationChain$_resol;
 
-function callIfExists(callback, arg) {
-  if (callback) callback(arg);
-  return arg;
-}
+      mutationChain._isActive = false;
 
-var count = 0;
-function counter() {
-  count++;
-  return count;
-}
-
-function average(arr) {
-  var sum = arr.reduce(function (acc, val) {
-    return val + acc;
-  }, 0);
-  return sum / arr.length;
-}
-
-function timeout() {
-  var duration = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
-
-  return new Promise(function (resolve, reject) {
-    setTimeout(resolve, duration);
-  });
-}
-
-function colorStringToVals(colorString) {
-  var normalizedColor = colorString.toUpperCase().trim();
-  // based on https://stackoverflow.com/a/21648508
-  if (/^#([A-F0-9]{3}){1,2}$/.test(normalizedColor)) {
-    var hexParts = normalizedColor.substring(1).split('');
-    if (hexParts.length === 3) {
-      hexParts = [hexParts[0], hexParts[0], hexParts[1], hexParts[1], hexParts[2], hexParts[2]];
-    }
-    var hexStr = '' + hexParts.join('');
-    return {
-      r: parseInt(hexStr.slice(0, 2), 16),
-      g: parseInt(hexStr.slice(2, 4), 16),
-      b: parseInt(hexStr.slice(4, 6), 16),
-      a: 1
-    };
-  }
-  var rgbMatch = normalizedColor.match(/^RGBA?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*(\d*\.?\d+))?\)$/);
-  if (rgbMatch) {
-    return {
-      r: parseInt(rgbMatch[1], 10),
-      g: parseInt(rgbMatch[2], 10),
-      b: parseInt(rgbMatch[3], 10),
-      a: parseFloat(rgbMatch[4] || 1, 10)
-    };
-  }
-  throw new Error('Invalid color: ' + colorString);
-}
-
-var trim = function trim(string) {
-  return string.replace(/^\s+/, '').replace(/\s+$/, '');
-};
-
-// return a new array-like object with int keys where each key is item
-// ex: objRepeat({x: 8}, 3) === {0: {x: 8}, 1: {x: 8}, 2: {x: 8}}
-var objRepeat = function objRepeat(item, times) {
-  var obj = {};
-  for (var i = 0; i < times; i++) {
-    obj[i] = item;
-  }
-  return obj;
-};
-
-var ua = global.navigator && global.navigator.userAgent || '';
-var isMsBrowser = ua.indexOf('MSIE ') > 0 || ua.indexOf('Trident/') > 0 || ua.indexOf('Edge/') > 0;
-
-module.exports = {
-  _assign: _assign,
-  arrLast: arrLast,
-  assign: assign,
-  average: average,
-  callIfExists: callIfExists,
-  cancelAnimationFrame: cancelAnimationFrame,
-  colorStringToVals: colorStringToVals,
-  copyAndMergeDeep: copyAndMergeDeep,
-  counter: counter,
-  emptyFunc: emptyFunc,
-  inflate: inflate,
-  objRepeat: objRepeat,
-  performanceNow: performanceNow,
-  requestAnimationFrame: requestAnimationFrame,
-  timeout: timeout,
-  trim: trim,
-  isMsBrowser: isMsBrowser
-};
-/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(1)))
-
-/***/ }),
-/* 1 */
-/***/ (function(module, exports) {
-
-var g;
-
-// This works in non-strict mode
-g = (function() {
-	return this;
-})();
-
-try {
-	// This works if eval is allowed (see CSP)
-	g = g || Function("return this")() || (1,eval)("this");
-} catch(e) {
-	// This works if the window reference is available
-	if(typeof window === "object")
-		g = window;
-}
-
-// g can still be undefined, but nothing to do about it...
-// We return undefined, instead of nothing here, so it's
-// easier to handle this case. if(!global) { ...}
-
-module.exports = g;
-
-
-/***/ }),
-/* 2 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _require = __webpack_require__(0),
-    average = _require.average,
-    arrLast = _require.arrLast;
-
-var subtract = function subtract(p1, p2) {
-  return { x: p1.x - p2.x, y: p1.y - p2.y };
-};
-var magnitude = function magnitude(point) {
-  return Math.sqrt(Math.pow(point.x, 2) + Math.pow(point.y, 2));
-};
-var distance = function distance(point1, point2) {
-  return magnitude(subtract(point1, point2));
-};
-var equals = function equals(point1, point2) {
-  return point1.x === point2.x && point1.y === point2.y;
-};
-var round = function round(point) {
-  var precision = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
-
-  var multiplier = precision * 10;
-  return {
-    x: Math.round(multiplier * point.x) / multiplier,
-    y: Math.round(multiplier * point.y) / multiplier
-  };
-};
-
-var length = function length(points) {
-  var lastPoint = points[0];
-  var pointsSansFirst = points.slice(1);
-  return pointsSansFirst.reduce(function (acc, point) {
-    var dist = distance(point, lastPoint);
-    lastPoint = point;
-    return acc + dist;
-  }, 0);
-};
-
-var cosineSimilarity = function cosineSimilarity(point1, point2) {
-  var rawDotProduct = point1.x * point2.x + point1.y * point2.y;
-  return rawDotProduct / magnitude(point1) / magnitude(point2);
-};
-
-// return a new point, p3, which is on the same line as p1 and p2, but distance away
-// from p2. p1, p2, p3 will always lie on the line in that order
-var _extendPointOnLine = function _extendPointOnLine(p1, p2, dist) {
-  var vect = subtract(p2, p1);
-  var norm = dist / magnitude(vect);
-  return { x: p2.x + norm * vect.x, y: p2.y + norm * vect.y };
-};
-
-// based on http://www.kr.tuwien.ac.at/staff/eiter/et-archive/cdtr9464.pdf
-var frechetDist = function frechetDist(curve1, curve2) {
-  var results = [];
-  for (var i = 0; i < curve1.length; i++) {
-    results.push([]);
-    for (var j = 0; j < curve2.length; j++) {
-      results[i].push(-1);
-    }
-  }
-
-  var recursiveCalc = function recursiveCalc(i, j) {
-    if (results[i][j] > -1) return results[i][j];
-    if (i === 0 && j === 0) {
-      results[i][j] = distance(curve1[0], curve2[0]);
-    } else if (i > 0 && j === 0) {
-      results[i][j] = Math.max(recursiveCalc(i - 1, 0), distance(curve1[i], curve2[0]));
-    } else if (i === 0 && j > 0) {
-      results[i][j] = Math.max(recursiveCalc(0, j - 1), distance(curve1[0], curve2[j]));
-    } else if (i > 0 && j > 0) {
-      results[i][j] = Math.max(Math.min(recursiveCalc(i - 1, j), recursiveCalc(i - 1, j - 1), recursiveCalc(i, j - 1)), distance(curve1[i], curve2[j]));
-    } else {
-      results[i][j] = Infinity;
-    }
-    return results[i][j];
-  };
-
-  return recursiveCalc(curve1.length - 1, curve2.length - 1);
-};
-
-// break up long segments in the curve into smaller segments of len maxLen or smaller
-var subdivideCurve = function subdivideCurve(curve) {
-  var maxLen = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0.05;
-
-  var newCurve = curve.slice(0, 1);
-  curve.slice(1).forEach(function (point) {
-    var prevPoint = newCurve[newCurve.length - 1];
-    var segLen = distance(point, prevPoint);
-    if (segLen > maxLen) {
-      var numNewPoints = Math.ceil(segLen / maxLen);
-      var newSegLen = segLen / numNewPoints;
-      for (var i = 0; i < numNewPoints; i++) {
-        newCurve.push(_extendPointOnLine(point, prevPoint, -1 * newSegLen * (i + 1)));
+      for (let i = mutationChain._index; i < mutationChain._mutations.length; i++) {
+        mutationChain._mutations[i].cancel(this);
       }
-    } else {
-      newCurve.push(point);
+
+      (_mutationChain$_resol = mutationChain._resolve) === null || _mutationChain$_resol === void 0 ? void 0 : _mutationChain$_resol.call(mutationChain, {
+        canceled: true
+      });
+      this._mutationChains = this._mutationChains.filter(chain => chain !== mutationChain);
     }
+
+  }
+
+  const subtract = (p1, p2) => ({
+    x: p1.x - p2.x,
+    y: p1.y - p2.y
   });
-  return newCurve;
-};
+  const magnitude = point => Math.sqrt(Math.pow(point.x, 2) + Math.pow(point.y, 2));
+  const distance = (point1, point2) => magnitude(subtract(point1, point2));
+  const equals = (point1, point2) => point1.x === point2.x && point1.y === point2.y;
+  const round = (point, precision = 1) => {
+    const multiplier = precision * 10;
+    return {
+      x: Math.round(multiplier * point.x) / multiplier,
+      y: Math.round(multiplier * point.y) / multiplier
+    };
+  };
+  const length = points => {
+    let lastPoint = points[0];
+    const pointsSansFirst = points.slice(1);
+    return pointsSansFirst.reduce((acc, point) => {
+      const dist = distance(point, lastPoint);
+      lastPoint = point;
+      return acc + dist;
+    }, 0);
+  };
+  const cosineSimilarity = (point1, point2) => {
+    const rawDotProduct = point1.x * point2.x + point1.y * point2.y;
+    return rawDotProduct / magnitude(point1) / magnitude(point2);
+  };
+  /**
+   * return a new point, p3, which is on the same line as p1 and p2, but distance away
+   * from p2. p1, p2, p3 will always lie on the line in that order
+   */
 
-// redraw the curve using numPoints equally spaced out along the length of the curve
-var outlineCurve = function outlineCurve(curve) {
-  var numPoints = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 30;
+  const _extendPointOnLine = (p1, p2, dist) => {
+    const vect = subtract(p2, p1);
+    const norm = dist / magnitude(vect);
+    return {
+      x: p2.x + norm * vect.x,
+      y: p2.y + norm * vect.y
+    };
+  };
+  /** based on http://www.kr.tuwien.ac.at/staff/eiter/et-archive/cdtr9464.pdf */
 
-  var curveLen = length(curve);
-  var segmentLen = curveLen / (numPoints - 1);
-  var outlinePoints = [curve[0]];
-  var endPoint = arrLast(curve);
-  var remainingCurvePoints = curve.slice(1);
-  for (var i = 0; i < numPoints - 2; i++) {
-    var lastPoint = arrLast(outlinePoints);
-    var remainingDist = segmentLen;
-    var outlinePointFound = false;
-    while (!outlinePointFound) {
-      var nextPointDist = distance(lastPoint, remainingCurvePoints[0]);
-      if (nextPointDist < remainingDist) {
-        remainingDist -= nextPointDist;
-        lastPoint = remainingCurvePoints.shift();
+  const frechetDist = (curve1, curve2) => {
+    const longCurve = curve1.length >= curve2.length ? curve1 : curve2;
+    const shortCurve = curve1.length >= curve2.length ? curve2 : curve1;
+
+    const calcVal = (i, j, prevResultsCol, curResultsCol) => {
+      if (i === 0 && j === 0) {
+        return distance(longCurve[0], shortCurve[0]);
+      }
+
+      if (i > 0 && j === 0) {
+        return Math.max(prevResultsCol[0], distance(longCurve[i], shortCurve[0]));
+      }
+
+      const lastResult = curResultsCol[curResultsCol.length - 1];
+
+      if (i === 0 && j > 0) {
+        return Math.max(lastResult, distance(longCurve[0], shortCurve[j]));
+      }
+
+      return Math.max(Math.min(prevResultsCol[j], prevResultsCol[j - 1], lastResult), distance(longCurve[i], shortCurve[j]));
+    };
+
+    let prevResultsCol = [];
+
+    for (let i = 0; i < longCurve.length; i++) {
+      const curResultsCol = [];
+
+      for (let j = 0; j < shortCurve.length; j++) {
+        // we only need the results from i - 1 and j - 1 to continue the calculation
+        // so we only need to hold onto the last column of calculated results
+        // prevResultsCol is results[i-1][:] in the original algorithm
+        // curResultsCol is results[i][:j-1] in the original algorithm
+        curResultsCol.push(calcVal(i, j, prevResultsCol, curResultsCol));
+      }
+
+      prevResultsCol = curResultsCol;
+    }
+
+    return prevResultsCol[shortCurve.length - 1];
+  };
+  /** break up long segments in the curve into smaller segments of len maxLen or smaller */
+
+  const subdivideCurve = (curve, maxLen = 0.05) => {
+    const newCurve = curve.slice(0, 1);
+
+    for (const point of curve.slice(1)) {
+      const prevPoint = newCurve[newCurve.length - 1];
+      const segLen = distance(point, prevPoint);
+
+      if (segLen > maxLen) {
+        const numNewPoints = Math.ceil(segLen / maxLen);
+        const newSegLen = segLen / numNewPoints;
+
+        for (let i = 0; i < numNewPoints; i++) {
+          newCurve.push(_extendPointOnLine(point, prevPoint, -1 * newSegLen * (i + 1)));
+        }
       } else {
-        var nextPoint = _extendPointOnLine(lastPoint, remainingCurvePoints[0], remainingDist - nextPointDist);
-        outlinePoints.push(nextPoint);
-        outlinePointFound = true;
+        newCurve.push(point);
       }
     }
-  }
-  outlinePoints.push(endPoint);
-  return outlinePoints;
-};
 
-// translate and scale from https://en.wikipedia.org/wiki/Procrustes_analysis
-var normalizeCurve = function normalizeCurve(curve) {
-  var outlinedCurve = outlineCurve(curve);
-  var meanX = average(outlinedCurve.map(function (point) {
-    return point.x;
-  }));
-  var meanY = average(outlinedCurve.map(function (point) {
-    return point.y;
-  }));
-  var mean = { x: meanX, y: meanY };
-  var translatedCurve = outlinedCurve.map(function (point) {
-    return subtract(point, mean);
-  });
-  var scale = Math.sqrt(average([Math.pow(translatedCurve[0].x, 2) + Math.pow(translatedCurve[0].y, 2), Math.pow(arrLast(translatedCurve).x, 2) + Math.pow(arrLast(translatedCurve).y, 2)]));
-  var scaledCurve = translatedCurve.map(function (point) {
-    return { x: point.x / scale, y: point.y / scale };
-  });
-  return subdivideCurve(scaledCurve);
-};
+    return newCurve;
+  };
+  /** redraw the curve using numPoints equally spaced out along the length of the curve */
 
-// rotate around the origin
-var rotate = function rotate(curve, theta) {
-  return curve.map(function (point) {
-    return {
+  const outlineCurve = (curve, numPoints = 30) => {
+    const curveLen = length(curve);
+    const segmentLen = curveLen / (numPoints - 1);
+    const outlinePoints = [curve[0]];
+    const endPoint = arrLast(curve);
+    const remainingCurvePoints = curve.slice(1);
+
+    for (let i = 0; i < numPoints - 2; i++) {
+      let lastPoint = arrLast(outlinePoints);
+      let remainingDist = segmentLen;
+      let outlinePointFound = false;
+
+      while (!outlinePointFound) {
+        const nextPointDist = distance(lastPoint, remainingCurvePoints[0]);
+
+        if (nextPointDist < remainingDist) {
+          remainingDist -= nextPointDist;
+          lastPoint = remainingCurvePoints.shift();
+        } else {
+          const nextPoint = _extendPointOnLine(lastPoint, remainingCurvePoints[0], remainingDist - nextPointDist);
+
+          outlinePoints.push(nextPoint);
+          outlinePointFound = true;
+        }
+      }
+    }
+
+    outlinePoints.push(endPoint);
+    return outlinePoints;
+  };
+  /** translate and scale from https://en.wikipedia.org/wiki/Procrustes_analysis */
+
+  const normalizeCurve = curve => {
+    const outlinedCurve = outlineCurve(curve);
+    const meanX = average(outlinedCurve.map(point => point.x));
+    const meanY = average(outlinedCurve.map(point => point.y));
+    const mean = {
+      x: meanX,
+      y: meanY
+    };
+    const translatedCurve = outlinedCurve.map(point => subtract(point, mean));
+    const scale = Math.sqrt(average([Math.pow(translatedCurve[0].x, 2) + Math.pow(translatedCurve[0].y, 2), Math.pow(arrLast(translatedCurve).x, 2) + Math.pow(arrLast(translatedCurve).y, 2)]));
+    const scaledCurve = translatedCurve.map(point => ({
+      x: point.x / scale,
+      y: point.y / scale
+    }));
+    return subdivideCurve(scaledCurve);
+  }; // rotate around the origin
+
+  const rotate = (curve, theta) => {
+    return curve.map(point => ({
       x: Math.cos(theta) * point.x - Math.sin(theta) * point.y,
       y: Math.sin(theta) * point.x + Math.cos(theta) * point.y
-    };
-  });
-};
+    }));
+  }; // remove intermediate points that are on the same line as the points to either side
 
-// remove intermediate points that are on the same line as the points to either side
-var _filterParallelPoints = function _filterParallelPoints(points) {
-  if (points.length < 3) return points;
-  var filteredPoints = [points[0], points[1]];
-  points.slice(2).forEach(function (point, i) {
-    var numFilteredPoints = filteredPoints.length;
-    var curVect = subtract(point, filteredPoints[numFilteredPoints - 1]);
-    var prevVect = subtract(filteredPoints[numFilteredPoints - 1], filteredPoints[numFilteredPoints - 2]);
-    // this is the z coord of the cross-product. If this is 0 then they're parallel
-    var isParallel = curVect.y * prevVect.x - curVect.x * prevVect.y === 0;
-    if (isParallel) {
-      filteredPoints.pop();
+  const _filterParallelPoints = points => {
+    if (points.length < 3) return points;
+    const filteredPoints = [points[0], points[1]];
+    points.slice(2).forEach(point => {
+      const numFilteredPoints = filteredPoints.length;
+      const curVect = subtract(point, filteredPoints[numFilteredPoints - 1]);
+      const prevVect = subtract(filteredPoints[numFilteredPoints - 1], filteredPoints[numFilteredPoints - 2]); // this is the z coord of the cross-product. If this is 0 then they're parallel
+
+      const isParallel = curVect.y * prevVect.x - curVect.x * prevVect.y === 0;
+
+      if (isParallel) {
+        filteredPoints.pop();
+      }
+
+      filteredPoints.push(point);
+    });
+    return filteredPoints;
+  };
+  function getPathString(points, close = false) {
+    const start = round(points[0]);
+    const remainingPoints = points.slice(1);
+    let pathString = `M ${start.x} ${start.y}`;
+    remainingPoints.forEach(point => {
+      const roundedPoint = round(point);
+      pathString += ` L ${roundedPoint.x} ${roundedPoint.y}`;
+    });
+
+    if (close) {
+      pathString += 'Z';
     }
-    filteredPoints.push(point);
-  });
-  return filteredPoints;
-};
 
-function getPathString(points) {
-  var close = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
-
-  var start = round(points[0]);
-  var remainingPoints = points.slice(1);
-  var pathString = 'M ' + start.x + ' ' + start.y;
-  remainingPoints.forEach(function (point) {
-    var roundedPoint = round(point);
-    pathString += ' L ' + roundedPoint.x + ' ' + roundedPoint.y;
-  });
-  if (close) pathString += 'Z';
-  return pathString;
-}
-
-// take points on a path and move their start point backwards by distance
-var extendStart = function extendStart(points, dist) {
-  var filteredPoints = _filterParallelPoints(points);
-  if (filteredPoints.length < 2) return filteredPoints;
-  var p1 = filteredPoints[1];
-  var p2 = filteredPoints[0];
-  var newStart = _extendPointOnLine(p1, p2, dist);
-  var extendedPoints = filteredPoints.slice(1);
-  extendedPoints.unshift(newStart);
-  return extendedPoints;
-};
-
-module.exports = {
-  round: round,
-  equals: equals,
-  distance: distance,
-  getPathString: getPathString,
-  frechetDist: frechetDist,
-  length: length,
-  rotate: rotate,
-  subtract: subtract,
-  extendStart: extendStart,
-  cosineSimilarity: cosineSimilarity,
-  outlineCurve: outlineCurve,
-  _extendPointOnLine: _extendPointOnLine,
-  _filterParallelPoints: _filterParallelPoints,
-  subdivideCurve: subdivideCurve,
-  normalizeCurve: normalizeCurve
-};
-
-/***/ }),
-/* 3 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(global) {
-
-function createElm(elmType) {
-  return global.document.createElementNS('http://www.w3.org/2000/svg', elmType);
-}
-
-function attr(elm, name, value) {
-  elm.setAttributeNS(null, name, value);
-}
-
-function attrs(elm, attrsMap) {
-  Object.keys(attrsMap).forEach(function (attrName) {
-    return attr(elm, attrName, attrsMap[attrName]);
-  });
-}
-
-// inspired by https://talk.observablehq.com/t/hanzi-writer-renders-incorrectly-inside-an-observable-notebook-on-a-mobile-browser/1898
-function urlIdRef(id) {
-  var prefix = '';
-  if (global.location && global.location.href) {
-    prefix = global.location.href.replace(/#[^#]*$/, '');
+    return pathString;
   }
-  return 'url(' + prefix + '#' + id + ')';
-}
+  /** take points on a path and move their start point backwards by distance */
 
-function removeElm(elm) {
-  if (elm) elm.parentNode.removeChild(elm);
-}
+  const extendStart = (points, dist) => {
+    const filteredPoints = _filterParallelPoints(points);
 
-module.exports = { createElm: createElm, attrs: attrs, attr: attr, removeElm: removeElm, urlIdRef: urlIdRef };
-/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(1)))
+    if (filteredPoints.length < 2) return filteredPoints;
+    const p1 = filteredPoints[1];
+    const p2 = filteredPoints[0];
 
-/***/ }),
-/* 4 */
-/***/ (function(module, exports, __webpack_require__) {
+    const newStart = _extendPointOnLine(p1, p2, dist);
 
-"use strict";
+    const extendedPoints = filteredPoints.slice(1);
+    extendedPoints.unshift(newStart);
+    return extendedPoints;
+  };
 
+  class Stroke {
+    constructor(path, points, strokeNum, isInRadical = false) {
+      this.path = path;
+      this.points = points;
+      this.strokeNum = strokeNum;
+      this.isInRadical = isInRadical;
+    }
 
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+    getStartingPoint() {
+      return this.points[0];
+    }
 
-var Mutation = __webpack_require__(5);
+    getEndingPoint() {
+      return this.points[this.points.length - 1];
+    }
 
-var _require = __webpack_require__(0),
-    objRepeat = _require.objRepeat;
+    getLength() {
+      return length(this.points);
+    }
 
-var showStrokes = function showStrokes(charName, character, duration) {
-  return [new Mutation('character.' + charName + '.strokes', objRepeat({ opacity: 1, displayPortion: 1 }, character.strokes.length), { duration: duration, force: true })];
-};
+    getVectors() {
+      let lastPoint = this.points[0];
+      const pointsSansFirst = this.points.slice(1);
+      return pointsSansFirst.map(point => {
+        const vector = subtract(point, lastPoint);
+        lastPoint = point;
+        return vector;
+      });
+    }
 
-var showCharacter = function showCharacter(charName, character, duration) {
-  return [new Mutation('character.' + charName, {
-    opacity: 1,
-    strokes: objRepeat({ opacity: 1, displayPortion: 1 }, character.strokes.length)
-  }, { duration: duration, force: true })];
-};
+    getDistance(point) {
+      const distances = this.points.map(strokePoint => distance(strokePoint, point));
+      return Math.min(...distances);
+    }
 
-var hideCharacter = function hideCharacter(charName, character, duration) {
-  return [new Mutation('character.' + charName + '.opacity', 0, { duration: duration, force: true })].concat(showStrokes(charName, character, 0));
-};
+    getAverageDistance(points) {
+      const totalDist = points.reduce((acc, point) => acc + this.getDistance(point), 0);
+      return totalDist / points.length;
+    }
 
-var updateColor = function updateColor(colorName, colorVal, duration) {
-  return [new Mutation('options.' + colorName, colorVal, { duration: duration })];
-};
+  }
 
-var highlightStroke = function highlightStroke(stroke, color, speed) {
-  var strokeNum = stroke.strokeNum;
-  var duration = (stroke.getLength() + 600) / (3 * speed);
-  return [new Mutation('character.highlight.strokeColor', color), new Mutation('character.highlight', {
-    opacity: 1,
-    strokes: _defineProperty({}, strokeNum, {
-      displayPortion: 0,
-      opacity: 0
-    })
-  }), new Mutation('character.highlight.strokes.' + strokeNum, {
-    displayPortion: 1,
-    opacity: 1
-  }, { duration: duration }), new Mutation('character.highlight.strokes.' + strokeNum + '.opacity', 0, { duration: duration })];
-};
+  class Character {
+    constructor(symbol, strokes) {
+      this.symbol = symbol;
+      this.strokes = strokes;
+    }
 
-var animateStroke = function animateStroke(charName, stroke, speed) {
-  var strokeNum = stroke.strokeNum;
-  var duration = (stroke.getLength() + 600) / (3 * speed);
-  return [new Mutation('character.' + charName, {
-    opacity: 1,
-    strokes: _defineProperty({}, strokeNum, {
-      displayPortion: 0,
-      opacity: 1
-    })
-  }), new Mutation('character.' + charName + '.strokes.' + strokeNum + '.displayPortion', 1, { duration: duration })];
-};
+  }
 
-var animateSingleStroke = function animateSingleStroke(charName, character, strokeNum, speed) {
-  var mutationStateFunc = function mutationStateFunc(state) {
-    var curCharState = state.character[charName];
-    var mutationState = {
-      opacity: 1,
-      strokes: {}
+  function generateStrokes({
+    radStrokes,
+    strokes,
+    medians
+  }) {
+    const isInRadical = strokeNum => {
+      var _radStrokes$indexOf;
+
+      return ((_radStrokes$indexOf = radStrokes === null || radStrokes === void 0 ? void 0 : radStrokes.indexOf(strokeNum)) !== null && _radStrokes$indexOf !== void 0 ? _radStrokes$indexOf : -1) >= 0;
     };
-    for (var i = 0; i < character.strokes.length; i++) {
-      mutationState.strokes[i] = {
-        opacity: curCharState.opacity * curCharState.strokes[i].opacity
+
+    return strokes.map((path, index) => {
+      const points = medians[index].map(pointData => {
+        const [x, y] = pointData;
+        return {
+          x,
+          y
+        };
+      });
+      return new Stroke(path, points, index, isInRadical(index));
+    });
+  }
+
+  function parseCharData(symbol, charJson) {
+    const strokes = generateStrokes(charJson);
+    return new Character(symbol, strokes);
+  }
+
+  // All makemeahanzi characters have the same bounding box
+  const CHARACTER_BOUNDS = [{
+    x: 0,
+    y: -124
+  }, {
+    x: 1024,
+    y: 900
+  }];
+  const [from, to] = CHARACTER_BOUNDS;
+  const preScaledWidth = to.x - from.x;
+  const preScaledHeight = to.y - from.y;
+  class Positioner {
+    constructor(options) {
+      const {
+        padding,
+        width,
+        height
+      } = options;
+      this.padding = padding;
+      this.width = width;
+      this.height = height;
+      const effectiveWidth = width - 2 * padding;
+      const effectiveHeight = height - 2 * padding;
+      const scaleX = effectiveWidth / preScaledWidth;
+      const scaleY = effectiveHeight / preScaledHeight;
+      this.scale = Math.min(scaleX, scaleY);
+      const xCenteringBuffer = padding + (effectiveWidth - this.scale * preScaledWidth) / 2;
+      const yCenteringBuffer = padding + (effectiveHeight - this.scale * preScaledHeight) / 2;
+      this.xOffset = -1 * from.x * this.scale + xCenteringBuffer;
+      this.yOffset = -1 * from.y * this.scale + yCenteringBuffer;
+    }
+
+    convertExternalPoint(point) {
+      const x = (point.x - this.xOffset) / this.scale;
+      const y = (this.height - this.yOffset - point.y) / this.scale;
+      return {
+        x,
+        y
       };
     }
-    return mutationState;
-  };
-  return [new Mutation('character.' + charName, mutationStateFunc)].concat(animateStroke(charName, character.strokes[strokeNum], speed));
-};
 
-var showStroke = function showStroke(charName, strokeNum, duration) {
-  return [new Mutation('character.' + charName + '.strokes.' + strokeNum, {
-    displayPortion: 1,
-    opacity: 1
-  }, { duration: duration, force: true })];
-};
-
-var animateCharacter = function animateCharacter(charName, character, fadeDuration, speed, delayBetweenStrokes) {
-  var mutations = hideCharacter(charName, character, fadeDuration);
-  mutations = mutations.concat(showStrokes(charName, character, 0));
-  mutations.push(new Mutation('character.' + charName, {
-    opacity: 1,
-    strokes: objRepeat({ opacity: 0 }, character.strokes.length)
-  }, { force: true }));
-  character.strokes.forEach(function (stroke, i) {
-    if (i > 0) mutations.push(new Mutation.Delay(delayBetweenStrokes));
-    mutations = mutations.concat(animateStroke(charName, stroke, speed));
-  });
-  return mutations;
-};
-
-var animateCharacterLoop = function animateCharacterLoop(charName, character, fadeDuration, speed, delayBetweenStrokes, delayBetweenLoops) {
-  var mutations = animateCharacter(charName, character, fadeDuration, speed, delayBetweenStrokes);
-  mutations.push(new Mutation.Delay(delayBetweenLoops));
-  return mutations;
-};
-
-module.exports = {
-  showStrokes: showStrokes,
-  showCharacter: showCharacter,
-  hideCharacter: hideCharacter,
-  highlightStroke: highlightStroke,
-  animateCharacter: animateCharacter,
-  animateCharacterLoop: animateCharacterLoop,
-  animateStroke: animateStroke,
-  animateSingleStroke: animateSingleStroke,
-  showStroke: showStroke,
-  updateColor: updateColor
-};
-
-/***/ }),
-/* 5 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _require = __webpack_require__(0),
-    inflate = _require.inflate,
-    performanceNow = _require.performanceNow,
-    requestAnimationFrame = _require.requestAnimationFrame,
-    cancelAnimationFrame = _require.cancelAnimationFrame;
-
-// ------ Mutation class --------
-
-var getPartialValues = function getPartialValues(startValues, endValues, progress) {
-  var target = {};
-  for (var key in endValues) {
-    // eslint-disable-line guard-for-in
-    // skipping hasOwnProperty check for performance reasons - we shouldn't be passing any objects
-    // in here that aren't plain objects anyway and this is a hot code path
-    var endValue = endValues[key];
-    var startValue = startValues[key];
-    if (endValue >= 0) {
-      target[key] = progress * (endValue - startValue) + startValue;
-    } else {
-      target[key] = getPartialValues(startValue, endValue, progress);
-    }
   }
-  return target;
-};
 
-var isAlreadyAtEnd = function isAlreadyAtEnd(startValues, endValues) {
-  for (var key in endValues) {
-    if (endValues.hasOwnProperty(key)) {
-      var endValue = endValues[key];
-      var startValue = startValues[key];
+  const COSINE_SIMILARITY_THRESHOLD = 0; // -1 to 1, smaller = more lenient
+
+  const START_AND_END_DIST_THRESHOLD = 250; // bigger = more lenient
+
+  const FRECHET_THRESHOLD = 0.4; // bigger = more lenient
+
+  const MIN_LEN_THRESHOLD = 0.35; // smaller = more lenient
+
+  function strokeMatches(userStroke, character, strokeNum, options = {}) {
+    const strokes = character.strokes;
+    const points = stripDuplicates(userStroke.points);
+
+    if (points.length < 2) {
+      return {
+        isMatch: false,
+        meta: {
+          isStrokeBackwards: false
+        }
+      };
+    }
+
+    const {
+      isMatch,
+      meta,
+      avgDist
+    } = getMatchData(points, strokes[strokeNum], options);
+
+    if (!isMatch) {
+      return {
+        isMatch,
+        meta
+      };
+    } // if there is a better match among strokes the user hasn't drawn yet, the user probably drew the wrong stroke
+
+
+    const laterStrokes = strokes.slice(strokeNum + 1);
+    let closestMatchDist = avgDist;
+
+    for (let i = 0; i < laterStrokes.length; i++) {
+      const {
+        isMatch,
+        avgDist
+      } = getMatchData(points, laterStrokes[i], { ...options,
+        checkBackwards: false
+      });
+
+      if (isMatch && avgDist < closestMatchDist) {
+        closestMatchDist = avgDist;
+      }
+    } // if there's a better match, rather that returning false automatically, try reducing leniency instead
+    // if leniency is already really high we can allow some similar strokes to pass
+
+
+    if (closestMatchDist < avgDist) {
+      // adjust leniency between 0.3 and 0.6 depending on how much of a better match the new match is
+      const leniencyAdjustment = 0.6 * (closestMatchDist + avgDist) / (2 * avgDist);
+      const {
+        isMatch,
+        meta
+      } = getMatchData(points, strokes[strokeNum], { ...options,
+        leniency: (options.leniency || 1) * leniencyAdjustment
+      });
+      return {
+        isMatch,
+        meta
+      };
+    }
+
+    return {
+      isMatch,
+      meta
+    };
+  }
+
+  const startAndEndMatches = (points, closestStroke, leniency) => {
+    const startingDist = distance(closestStroke.getStartingPoint(), points[0]);
+    const endingDist = distance(closestStroke.getEndingPoint(), points[points.length - 1]);
+    return startingDist <= START_AND_END_DIST_THRESHOLD * leniency && endingDist <= START_AND_END_DIST_THRESHOLD * leniency;
+  }; // returns a list of the direction of all segments in the line connecting the points
+
+
+  const getEdgeVectors = points => {
+    const vectors = [];
+    let lastPoint = points[0];
+    points.slice(1).forEach(point => {
+      vectors.push(subtract(point, lastPoint));
+      lastPoint = point;
+    });
+    return vectors;
+  };
+
+  const directionMatches = (points, stroke) => {
+    const edgeVectors = getEdgeVectors(points);
+    const strokeVectors = stroke.getVectors();
+    const similarities = edgeVectors.map(edgeVector => {
+      const strokeSimilarities = strokeVectors.map(strokeVector => cosineSimilarity(strokeVector, edgeVector));
+      return Math.max(...strokeSimilarities);
+    });
+    const avgSimilarity = average(similarities);
+    return avgSimilarity > COSINE_SIMILARITY_THRESHOLD;
+  };
+
+  const lengthMatches = (points, stroke, leniency) => {
+    return leniency * (length(points) + 25) / (stroke.getLength() + 25) >= MIN_LEN_THRESHOLD;
+  };
+
+  const stripDuplicates = points => {
+    if (points.length < 2) return points;
+    const [firstPoint, ...rest] = points;
+    const dedupedPoints = [firstPoint];
+
+    for (const point of rest) {
+      if (!equals(point, dedupedPoints[dedupedPoints.length - 1])) {
+        dedupedPoints.push(point);
+      }
+    }
+
+    return dedupedPoints;
+  };
+
+  const SHAPE_FIT_ROTATIONS = [Math.PI / 16, Math.PI / 32, 0, -1 * Math.PI / 32, -1 * Math.PI / 16];
+
+  const shapeFit = (curve1, curve2, leniency) => {
+    const normCurve1 = normalizeCurve(curve1);
+    const normCurve2 = normalizeCurve(curve2);
+    let minDist = Infinity;
+    SHAPE_FIT_ROTATIONS.forEach(theta => {
+      const dist = frechetDist(normCurve1, rotate(normCurve2, theta));
+
+      if (dist < minDist) {
+        minDist = dist;
+      }
+    });
+    return minDist <= FRECHET_THRESHOLD * leniency;
+  };
+
+  const getMatchData = (points, stroke, options) => {
+    const {
+      leniency = 1,
+      isOutlineVisible = false,
+      checkBackwards = true,
+      averageDistanceThreshold = 350
+    } = options;
+    const avgDist = stroke.getAverageDistance(points);
+    const distMod = isOutlineVisible || stroke.strokeNum > 0 ? 0.5 : 1;
+    const withinDistThresh = avgDist <= averageDistanceThreshold * distMod * leniency; // short circuit for faster matching
+
+    if (!withinDistThresh) {
+      return {
+        isMatch: false,
+        avgDist,
+        meta: {
+          isStrokeBackwards: false
+        }
+      };
+    }
+
+    const startAndEndMatch = startAndEndMatches(points, stroke, leniency);
+    const directionMatch = directionMatches(points, stroke);
+    const shapeMatch = shapeFit(points, stroke.points, leniency);
+    const lengthMatch = lengthMatches(points, stroke, leniency);
+    const isMatch = withinDistThresh && startAndEndMatch && directionMatch && shapeMatch && lengthMatch;
+
+    if (checkBackwards && !isMatch) {
+      const backwardsMatchData = getMatchData([...points].reverse(), stroke, { ...options,
+        checkBackwards: false
+      });
+
+      if (backwardsMatchData.isMatch) {
+        return {
+          isMatch,
+          avgDist,
+          meta: {
+            isStrokeBackwards: true
+          }
+        };
+      }
+    }
+
+    return {
+      isMatch,
+      avgDist,
+      meta: {
+        isStrokeBackwards: false
+      }
+    };
+  };
+
+  class UserStroke {
+    constructor(id, startingPoint, startingExternalPoint) {
+      this.id = id;
+      this.points = [startingPoint];
+      this.externalPoints = [startingExternalPoint];
+    }
+
+    appendPoint(point, externalPoint) {
+      this.points.push(point);
+      this.externalPoints.push(externalPoint);
+    }
+
+  }
+
+  class Delay {
+    constructor(duration) {
+      this._duration = duration;
+      this._startTime = null;
+      this._paused = false;
+      this.scope = `delay.${duration}`;
+    }
+
+    run() {
+      this._startTime = performanceNow();
+      this._runningPromise = new Promise(resolve => {
+        this._resolve = resolve; // @ts-ignore return type of "setTimeout" in builds is parsed as `number` instead of `Timeout`
+
+        this._timeout = setTimeout(() => this.cancel(), this._duration);
+      });
+      return this._runningPromise;
+    }
+
+    pause() {
+      if (this._paused) return; // to pause, clear the timeout and rewrite this._duration with whatever time is remaining
+
+      const elapsedDelay = performance.now() - (this._startTime || 0);
+      this._duration = Math.max(0, this._duration - elapsedDelay);
+      clearTimeout(this._timeout);
+      this._paused = true;
+    }
+
+    resume() {
+      if (!this._paused) return;
+      this._startTime = performance.now(); // @ts-ignore return type of "setTimeout" in builds is parsed as `number` instead of `Timeout`
+
+      this._timeout = setTimeout(() => this.cancel(), this._duration);
+      this._paused = false;
+    }
+
+    cancel() {
+      clearTimeout(this._timeout);
+
+      if (this._resolve) {
+        this._resolve();
+      }
+
+      this._resolve = undefined;
+    }
+
+  }
+
+  class Mutation {
+    /**
+     *
+     * @param scope a string representation of what fields this mutation affects from the state. This is used to cancel conflicting mutations
+     * @param valuesOrCallable a thunk containing the value to set, or a callback which will return those values
+     */
+    constructor(scope, valuesOrCallable, options = {}) {
+      this._tick = timing => {
+        if (this._startPauseTime !== null) {
+          return;
+        }
+
+        const progress = Math.min(1, (timing - this._startTime - this._pausedDuration) / this._duration);
+
+        if (progress === 1) {
+          this._renderState.updateState(this._values);
+
+          this._frameHandle = undefined;
+          this.cancel(this._renderState);
+        } else {
+          const easedProgress = ease(progress);
+          const stateChanges = getPartialValues(this._startState, this._values, easedProgress);
+
+          this._renderState.updateState(stateChanges);
+
+          this._frameHandle = requestAnimationFrame(this._tick);
+        }
+      };
+
+      this.scope = scope;
+      this._valuesOrCallable = valuesOrCallable;
+      this._duration = options.duration || 0;
+      this._force = options.force;
+      this._pausedDuration = 0;
+      this._startPauseTime = null;
+    }
+
+    run(renderState) {
+      if (!this._values) this._inflateValues(renderState);
+      if (this._duration === 0) renderState.updateState(this._values);
+
+      if (this._duration === 0 || isAlreadyAtEnd(renderState.state, this._values)) {
+        return Promise.resolve();
+      }
+
+      this._renderState = renderState;
+      this._startState = renderState.state;
+      this._startTime = performance.now();
+      this._frameHandle = requestAnimationFrame(this._tick);
+      return new Promise(resolve => {
+        this._resolve = resolve;
+      });
+    }
+
+    _inflateValues(renderState) {
+      let values = this._valuesOrCallable;
+
+      if (typeof this._valuesOrCallable === 'function') {
+        values = this._valuesOrCallable(renderState.state);
+      }
+
+      this._values = inflate(this.scope, values);
+    }
+
+    pause() {
+      if (this._startPauseTime !== null) {
+        return;
+      }
+
+      if (this._frameHandle) {
+        cancelAnimationFrame(this._frameHandle);
+      }
+
+      this._startPauseTime = performance.now();
+    }
+
+    resume() {
+      if (this._startPauseTime === null) {
+        return;
+      }
+
+      this._frameHandle = requestAnimationFrame(this._tick);
+      this._pausedDuration += performance.now() - this._startPauseTime;
+      this._startPauseTime = null;
+    }
+
+    cancel(renderState) {
+      var _this$_resolve;
+
+      (_this$_resolve = this._resolve) === null || _this$_resolve === void 0 ? void 0 : _this$_resolve.call(this);
+      this._resolve = undefined;
+      cancelAnimationFrame(this._frameHandle || -1);
+      this._frameHandle = undefined;
+
+      if (this._force) {
+        if (!this._values) this._inflateValues(renderState);
+        renderState.updateState(this._values);
+      }
+    }
+
+  }
+  Mutation.Delay = Delay;
+
+  function getPartialValues(startValues, endValues, progress) {
+    const target = {};
+
+    for (const key in endValues) {
+      const endValue = endValues[key];
+      const startValue = startValues === null || startValues === void 0 ? void 0 : startValues[key];
+
+      if (typeof startValue === 'number' && typeof endValue === 'number' && endValue >= 0) {
+        target[key] = progress * (endValue - startValue) + startValue;
+      } else {
+        target[key] = getPartialValues(startValue, endValue, progress);
+      }
+    }
+
+    return target;
+  }
+
+  function isAlreadyAtEnd(startValues, endValues) {
+    for (const key in endValues) {
+      const endValue = endValues[key];
+      const startValue = startValues === null || startValues === void 0 ? void 0 : startValues[key];
+
       if (endValue >= 0) {
-        if (endValue !== startValue) return false;
+        if (endValue !== startValue) {
+          return false;
+        }
       } else if (!isAlreadyAtEnd(startValue, endValue)) {
         return false;
       }
     }
-  }
-  return true;
-};
 
-// from https://github.com/maxwellito/vivus
-var ease = function ease(x) {
-  return -Math.cos(x * Math.PI) / 2 + 0.5;
-};
-
-function Mutation(scope, valuesOrCallable) {
-  var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
-
-  this.scope = scope;
-  this._valuesOrCallable = valuesOrCallable;
-  this._duration = options.duration || 0;
-  this._force = options.force;
-  this._pausedDuration = 0;
-  this._tickBound = this._tick.bind(this);
-  this._startPauseTime = null;
-}
-
-Mutation.prototype.run = function (renderState) {
-  var _this = this;
-
-  if (!this._values) this._inflateValues(renderState);
-  if (this._duration === 0) renderState.updateState(this._values);
-  if (this._duration === 0 || isAlreadyAtEnd(renderState.state, this._values)) {
-    return Promise.resolve();
-  }
-  this._renderState = renderState;
-  this._startState = renderState.state;
-  this._startTime = performanceNow();
-  this._frameHandle = requestAnimationFrame(this._tickBound);
-  return new Promise(function (resolve) {
-    _this._resolve = resolve;
-  });
-};
-
-Mutation.prototype.pause = function () {
-  if (this._startPauseTime !== null) return;
-  if (this._frameHandle) cancelAnimationFrame(this._frameHandle);
-  this._startPauseTime = performanceNow();
-};
-
-Mutation.prototype.resume = function () {
-  if (this._startPauseTime === null) return;
-  this._frameHandle = requestAnimationFrame(this._tickBound);
-  this._pausedDuration += performanceNow() - this._startPauseTime;
-  this._startPauseTime = null;
-};
-
-Mutation.prototype._tick = function (timing) {
-  if (this._startPauseTime !== null) return;
-  var progress = Math.min(1, (timing - this._startTime - this._pausedDuration) / this._duration);
-  if (progress === 1) {
-    this._renderState.updateState(this._values);
-    this._frameHandle = null;
-    this.cancel(this._renderState);
-  } else {
-    var easedProgress = ease(progress);
-    this._renderState.updateState(getPartialValues(this._startState, this._values, easedProgress));
-    this._frameHandle = requestAnimationFrame(this._tickBound);
-  }
-};
-
-Mutation.prototype._inflateValues = function (renderState) {
-  var values = this._valuesOrCallable;
-  if (typeof this._valuesOrCallable === 'function') {
-    values = this._valuesOrCallable(renderState.state);
-  }
-  this._values = inflate(this.scope, values);
-};
-
-Mutation.prototype.cancel = function (renderState) {
-  if (this._resolve) this._resolve();
-  this._resolve = null;
-  if (this._frameHandle) cancelAnimationFrame(this._frameHandle);
-  this._frameHandle = null;
-  if (this._force) {
-    if (!this._values) this._inflateValues(renderState);
-    renderState.updateState(this._values);
-  }
-};
-
-// ------ Mutation.Delay Class --------
-
-function Delay(duration) {
-  this._duration = duration;
-  this._startTime = null;
-  this._paused = false;
-}
-
-Delay.prototype.pause = function () {
-  if (this._paused) return;
-  // to pause, clear the timeout and rewrite this._duration with whatever time is remaining
-  var elapsedDelay = performanceNow() - this._startTime;
-  this._duration = Math.max(0, this._duration - elapsedDelay);
-  clearTimeout(this._timeout);
-  this._paused = true;
-};
-
-Delay.prototype.resume = function () {
-  var _this2 = this;
-
-  if (!this._paused) return;
-  this._startTime = performanceNow();
-  this._timeout = setTimeout(function () {
-    return _this2.cancel();
-  }, this._duration);
-  this._paused = false;
-};
-
-Delay.prototype.run = function () {
-  var _this3 = this;
-
-  var timeoutPromise = new Promise(function (resolve) {
-    _this3._resolve = resolve;
-  });
-  this._startTime = performanceNow();
-  this._timeout = setTimeout(function () {
-    return _this3.cancel();
-  }, this._duration);
-  return timeoutPromise;
-};
-
-Delay.prototype.cancel = function () {
-  clearTimeout(this._timeout);
-  if (this._resolve) this._resolve();
-  this._resolve = false;
-};
-
-Mutation.Delay = Delay;
-
-// -------------------------------------
+    return true;
+  } // from https://github.com/maxwellito/vivus
 
 
-module.exports = Mutation;
+  const ease = x => -Math.cos(x * Math.PI) / 2 + 0.5;
 
-/***/ }),
-/* 6 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-function StrokeRendererBase() {}
-
-StrokeRendererBase.prototype._getStrokeDashoffset = function (displayPortion) {
-  return this._pathLength * 0.999 * (1 - displayPortion);
-};
-
-StrokeRendererBase.prototype._getColor = function (_ref) {
-  var strokeColor = _ref.strokeColor,
-      radicalColor = _ref.radicalColor;
-
-  return radicalColor && this._stroke.isInRadical ? radicalColor : strokeColor;
-};
-
-module.exports = StrokeRendererBase;
-
-/***/ }),
-/* 7 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(global) {
-
-function RenderTargetBase() {}
-
-RenderTargetBase.prototype.addPointerStartListener = function (callback) {
-  var _this = this;
-
-  this.node.addEventListener('mousedown', function (evt) {
-    callback(_this._eventify(evt, _this._getMousePoint));
-  });
-  this.node.addEventListener('touchstart', function (evt) {
-    callback(_this._eventify(evt, _this._getTouchPoint));
-  });
-};
-
-RenderTargetBase.prototype.addPointerMoveListener = function (callback) {
-  var _this2 = this;
-
-  this.node.addEventListener('mousemove', function (evt) {
-    callback(_this2._eventify(evt, _this2._getMousePoint));
-  });
-  this.node.addEventListener('touchmove', function (evt) {
-    callback(_this2._eventify(evt, _this2._getTouchPoint));
-  });
-};
-
-RenderTargetBase.prototype.addPointerEndListener = function (callback) {
-  // TODO: find a way to not need global listeners
-  global.document.addEventListener('mouseup', callback);
-  global.document.addEventListener('touchend', callback);
-};
-
-RenderTargetBase.prototype.getBoundingClientRect = function () {
-  return this.node.getBoundingClientRect();
-};
-
-RenderTargetBase.prototype._eventify = function (evt, pointFunc) {
-  var _this3 = this;
-
-  return {
-    getPoint: function getPoint() {
-      return pointFunc.call(_this3, evt);
-    },
-    preventDefault: function preventDefault() {
-      return evt.preventDefault();
-    }
+  const showStrokes = (charName, character, duration) => {
+    return [new Mutation(`character.${charName}.strokes`, objRepeat({
+      opacity: 1,
+      displayPortion: 1
+    }, character.strokes.length), {
+      duration,
+      force: true
+    })];
   };
-};
-
-RenderTargetBase.prototype._getMousePoint = function (evt) {
-  var box = this.getBoundingClientRect();
-  var x = evt.clientX - box.left;
-  var y = evt.clientY - box.top;
-  return { x: x, y: y };
-};
-
-RenderTargetBase.prototype._getTouchPoint = function (evt) {
-  var box = this.getBoundingClientRect();
-  var x = evt.touches[0].clientX - box.left;
-  var y = evt.touches[0].clientY - box.top;
-  return { x: x, y: y };
-};
-
-module.exports = RenderTargetBase;
-/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(1)))
-
-/***/ }),
-/* 8 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-function _toArray(arr) { return Array.isArray(arr) ? arr : Array.from(arr); }
-
-var drawPath = function drawPath(ctx, points) {
-  ctx.beginPath();
-  var start = points[0];
-  var remainingPoints = points.slice(1);
-  ctx.moveTo(start.x, start.y);
-  remainingPoints.forEach(function (point) {
-    ctx.lineTo(point.x, point.y);
-  });
-  ctx.stroke();
-};
-
-// break a path string into a series of canvas path commands
-// only works with the subset of SVG paths used by MakeMeAHanzi data
-var pathStringToCanvas = function pathStringToCanvas(pathString) {
-  var pathParts = pathString.split(/(^|\s+)(?=[A-Z])/).filter(function (part) {
-    return part !== ' ';
-  });
-  var commands = [function (ctx) {
-    return ctx.beginPath();
-  }];
-  pathParts.forEach(function (part) {
-    var _part$split = part.split(/\s+/),
-        _part$split2 = _toArray(_part$split),
-        cmd = _part$split2[0],
-        rawParams = _part$split2.slice(1);
-
-    var params = rawParams.map(function (param) {
-      return parseFloat(param);
-    });
-    if (cmd === 'M') {
-      commands.push(function (ctx) {
-        return ctx.moveTo.apply(ctx, params);
-      });
-    } else if (cmd === 'L') {
-      commands.push(function (ctx) {
-        return ctx.lineTo.apply(ctx, params);
-      });
-    } else if (cmd === 'C') {
-      commands.push(function (ctx) {
-        return ctx.bezierCurveTo.apply(ctx, params);
-      });
-    } else if (cmd === 'Q') {
-      commands.push(function (ctx) {
-        return ctx.quadraticCurveTo.apply(ctx, params);
-      });
-    } else if (cmd === 'Z') {
-      // commands.push((ctx) => ctx.closePath());
-    }
-  });
-  return function (ctx) {
-    return commands.forEach(function (cmd) {
-      return cmd(ctx);
-    });
+  const showCharacter = (charName, character, duration) => {
+    return [new Mutation(`character.${charName}`, {
+      opacity: 1,
+      strokes: objRepeat({
+        opacity: 1,
+        displayPortion: 1
+      }, character.strokes.length)
+    }, {
+      duration,
+      force: true
+    })];
   };
-};
-
-module.exports = { drawPath: drawPath, pathStringToCanvas: pathStringToCanvas };
-
-/***/ }),
-/* 9 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var RenderState = __webpack_require__(10);
-var parseCharData = __webpack_require__(11);
-var Positioner = __webpack_require__(14);
-var Quiz = __webpack_require__(15);
-var svgRenderer = __webpack_require__(19);
-var canvasRenderer = __webpack_require__(25);
-var defaultCharDataLoader = __webpack_require__(31);
-var LoadingManager = __webpack_require__(32);
-var characterActions = __webpack_require__(4);
-
-var _require = __webpack_require__(0),
-    assign = _require.assign,
-    callIfExists = _require.callIfExists,
-    trim = _require.trim,
-    colorStringToVals = _require.colorStringToVals;
-
-var defaultOptions = {
-  charDataLoader: defaultCharDataLoader,
-  onLoadCharDataError: null,
-  onLoadCharDataSuccess: null,
-  showOutline: true,
-  showCharacter: true,
-  renderer: 'svg',
-
-  // positioning options
-
-  width: null,
-  height: null,
-  padding: 20,
-
-  // animation options
-
-  strokeAnimationSpeed: 1,
-  strokeFadeDuration: 400,
-  strokeHighlightDuration: 200,
-  strokeHighlightSpeed: 2,
-  delayBetweenStrokes: 1000,
-  delayBetweenLoops: 2000,
-
-  // colors
-
-  strokeColor: '#555',
-  radicalColor: null,
-  highlightColor: '#AAF',
-  outlineColor: '#DDD',
-  drawingColor: '#333',
-
-  // quiz options
-
-  leniency: 1,
-  showHintAfterMisses: 3,
-  highlightOnComplete: true,
-  highlightCompleteColor: null,
-
-  // undocumented obscure options
-
-  drawingFadeDuration: 300,
-  drawingWidth: 4,
-  strokeWidth: 2,
-  outlineWidth: 2,
-  rendererOverride: {}
-};
-
-function HanziWriter() {
-  if (arguments.length > 0) {
-    var character = void 0;
-    var options = {};
-    var element = arguments.length <= 0 ? undefined : arguments[0];
-    if (arguments.length > 1) {
-      if (typeof (arguments.length <= 1 ? undefined : arguments[1]) === 'string') {
-        // eslint-disable-next-line
-        console.warn('Using new HanziWriter() to set a character is deprecated. Use HanziWriter.create() instead');
-        character = arguments.length <= 1 ? undefined : arguments[1];
-        options = (arguments.length <= 2 ? undefined : arguments[2]) || {};
-      } else {
-        options = arguments.length <= 1 ? undefined : arguments[1];
+  const hideCharacter = (charName, character, duration) => {
+    return [new Mutation(`character.${charName}.opacity`, 0, {
+      duration,
+      force: true
+    }), ...showStrokes(charName, character, 0)];
+  };
+  const updateColor = (colorName, colorVal, duration) => {
+    return [new Mutation(`options.${colorName}`, colorVal, {
+      duration
+    })];
+  };
+  const highlightStroke = (stroke, color, speed) => {
+    const strokeNum = stroke.strokeNum;
+    const duration = (stroke.getLength() + 600) / (3 * speed);
+    return [new Mutation('options.highlightColor', color), new Mutation('character.highlight', {
+      opacity: 1,
+      strokes: {
+        [strokeNum]: {
+          displayPortion: 0,
+          opacity: 0
+        }
       }
-    }
-    this._init(element, options);
-    if (character) {
-      this.setCharacter(character);
-    }
-  }
-}
-
-// ------ public API ------ //
-
-HanziWriter.prototype.showCharacter = function () {
-  var _this = this;
-
-  var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-
-  this._options.showCharacter = true;
-  return this._withData(function () {
-    return _this._renderState.run(characterActions.showCharacter('main', _this._character, typeof options.duration === 'number' ? options.duration : _this._options.strokeFadeDuration)).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-HanziWriter.prototype.hideCharacter = function () {
-  var _this2 = this;
-
-  var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-
-  this._options.showCharacter = false;
-  return this._withData(function () {
-    return _this2._renderState.run(characterActions.hideCharacter('main', _this2._character, typeof options.duration === 'number' ? options.duration : _this2._options.strokeFadeDuration)).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-HanziWriter.prototype.animateCharacter = function () {
-  var _this3 = this;
-
-  var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-
-  this.cancelQuiz();
-  return this._withData(function () {
-    return _this3._renderState.run(characterActions.animateCharacter('main', _this3._character, _this3._options.strokeFadeDuration, _this3._options.strokeAnimationSpeed, _this3._options.delayBetweenStrokes)).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-HanziWriter.prototype.animateStroke = function (strokeNum) {
-  var _this4 = this;
-
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-
-  this.cancelQuiz();
-  return this._withData(function () {
-    return _this4._renderState.run(characterActions.animateSingleStroke('main', _this4._character, strokeNum, _this4._options.strokeAnimationSpeed)).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-HanziWriter.prototype.highlightStroke = function (strokeNum) {
-  var _this5 = this;
-
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-
-  return this._withData(function () {
-    return _this5._renderState.run(characterActions.highlightStroke(_this5._character.strokes[strokeNum], _this5._options.highlightColor, _this5._options.strokeHighlightSpeed)).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-HanziWriter.prototype.loopCharacterAnimation = function () {
-  var _this6 = this;
-
-  var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-
-  this.cancelQuiz();
-  return this._withData(function () {
-    return _this6._renderState.run(characterActions.animateCharacterLoop('main', _this6._character, _this6._options.strokeFadeDuration, _this6._options.strokeAnimationSpeed, _this6._options.delayBetweenStrokes, _this6._options.delayBetweenLoops), { loop: true });
-  });
-};
-
-HanziWriter.prototype.pauseAnimation = function () {
-  var _this7 = this;
-
-  return this._withData(function () {
-    return _this7._renderState.pauseAll();
-  });
-};
-
-HanziWriter.prototype.resumeAnimation = function () {
-  var _this8 = this;
-
-  return this._withData(function () {
-    return _this8._renderState.resumeAll();
-  });
-};
-
-HanziWriter.prototype.showOutline = function () {
-  var _this9 = this;
-
-  var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-
-  this._options.showOutline = true;
-  return this._withData(function () {
-    return _this9._renderState.run(characterActions.showCharacter('outline', _this9._character, typeof options.duration === 'number' ? options.duration : _this9._options.strokeFadeDuration)).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-
-HanziWriter.prototype.hideOutline = function () {
-  var _this10 = this;
-
-  var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-
-  this._options.showOutline = false;
-  return this._withData(function () {
-    return _this10._renderState.run(characterActions.hideCharacter('outline', _this10._character, typeof options.duration === 'number' ? options.duration : _this10._options.strokeFadeDuration)).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-
-HanziWriter.prototype.updateColor = function (colorName, colorVal) {
-  var _this11 = this;
-
-  var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
-
-  return this._withData(function () {
-    var duration = typeof options.duration === 'number' ? options.duration : _this11._options.strokeFadeDuration;
-    var fixedColorVal = colorVal;
-    // If we're removing radical color, tween it to the stroke color
-    if (colorName === 'radicalColor' && !colorVal) {
-      fixedColorVal = _this11._options.strokeColor;
-    }
-    var mappedColor = colorStringToVals(fixedColorVal);
-    _this11._options[colorName] = colorVal;
-    var mutation = characterActions.updateColor(colorName, mappedColor, duration);
-    // make sure to set radicalColor back to null after the transition finishes if val == null
-    if (colorName === 'radicalColor' && !colorVal) {
-      mutation = mutation.concat(characterActions.updateColor(colorName, null, 0));
-    }
-    return _this11._renderState.run(mutation).then(function (res) {
-      return callIfExists(options.onComplete, res);
-    });
-  });
-};
-
-HanziWriter.prototype.quiz = function () {
-  var _this12 = this;
-
-  var quizOptions = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-
-  this._withData(function () {
-    _this12.cancelQuiz();
-    _this12._quiz = new Quiz(_this12._character, _this12._renderState, _this12._positioner);
-    _this12._quiz.startQuiz(assign({}, _this12._options, quizOptions));
-  });
-};
-
-HanziWriter.prototype.cancelQuiz = function () {
-  if (this._quiz) {
-    this._quiz.cancel();
-    this._quiz = null;
-  }
-};
-
-HanziWriter.prototype.setCharacter = function (char) {
-  var _this13 = this;
-
-  this.cancelQuiz();
-  this._char = char;
-  if (this._hanziWriterRenderer) this._hanziWriterRenderer.destroy();
-  if (this._renderState) this._renderState.cancelAll();
-  this._hanziWriterRenderer = null;
-  this._withDataPromise = this._loadingManager.loadCharData(char).then(function (pathStrings) {
-    if (_this13._loadingManager.loadingFailed) return;
-
-    _this13._character = parseCharData(char, pathStrings);
-    _this13._positioner = new Positioner(_this13._options);
-    var hanziWriterRenderer = new _this13._renderer.HanziWriterRenderer(_this13._character, _this13._positioner);
-    _this13._hanziWriterRenderer = hanziWriterRenderer;
-    _this13._renderState = new RenderState(_this13._character, _this13._options, function (nextState) {
-      hanziWriterRenderer.render(nextState);
-    });
-    _this13._hanziWriterRenderer.mount(_this13.target, _this13._renderState.state);
-    _this13._hanziWriterRenderer.render(_this13._renderState.state);
-  });
-  return this._withDataPromise;
-};
-
-// ------------- //
-
-HanziWriter.prototype._init = function (element, options) {
-  var renderer = options.renderer === 'canvas' ? canvasRenderer : svgRenderer;
-  var rendererOverride = options.rendererOverride || {};
-  this._renderer = {
-    HanziWriterRenderer: rendererOverride.HanziWriterRenderer || renderer.HanziWriterRenderer,
-    createRenderTarget: rendererOverride.createRenderTarget || renderer.createRenderTarget
+    }), new Mutation(`character.highlight.strokes.${strokeNum}`, {
+      displayPortion: 1,
+      opacity: 1
+    }, {
+      duration
+    }), new Mutation(`character.highlight.strokes.${strokeNum}.opacity`, 0, {
+      duration,
+      force: true
+    })];
   };
-  // wechat miniprogram component needs direct access to the render target, so this is public
-  this.target = this._renderer.createRenderTarget(element, options.width, options.height);
-  this._options = this._assignOptions(options);
-  this._loadingManager = new LoadingManager(this._options);
-  this._setupListeners();
-  this._quiz = null;
-  return this;
-};
-
-HanziWriter.prototype._assignOptions = function (options) {
-  var mergedOptions = assign({}, defaultOptions, options);
-
-  // backfill strokeAnimationSpeed if deprecated strokeAnimationDuration is provided instead
-  if (options.strokeAnimationDuration && !options.strokeAnimationSpeed) {
-    mergedOptions.strokeAnimationSpeed = 500 / mergedOptions.strokeAnimationDuration;
-  }
-  if (options.strokeHighlightDuration && !options.strokeHighlightSpeed) {
-    mergedOptions.strokeHighlightSpeed = 500 / mergedOptions.strokeHighlightDuration;
-  }
-
-  if (!options.highlightCompleteColor) {
-    mergedOptions.highlightCompleteColor = mergedOptions.highlightColor;
-  }
-
-  return this._fillWidthAndHeight(mergedOptions);
-};
-
-// returns a new options object with width and height filled in if missing
-HanziWriter.prototype._fillWidthAndHeight = function (options) {
-  var filledOpts = assign({}, options);
-  if (filledOpts.width && !filledOpts.height) {
-    filledOpts.height = filledOpts.width;
-  } else if (filledOpts.height && !filledOpts.width) {
-    filledOpts.width = filledOpts.height;
-  } else if (!filledOpts.width && !filledOpts.height) {
-    var _target$getBoundingCl = this.target.getBoundingClientRect(),
-        width = _target$getBoundingCl.width,
-        height = _target$getBoundingCl.height;
-
-    var minDim = Math.min(width, height);
-    filledOpts.width = minDim;
-    filledOpts.height = minDim;
-  }
-  return filledOpts;
-};
-
-HanziWriter.prototype._withData = function (func) {
-  var _this14 = this;
-
-  // if this._loadingManager.loadingFailed, then loading failed before this method was called
-  if (this._loadingManager.loadingFailed) {
-    throw Error('Failed to load character data. Call setCharacter and try again.');
-  }
-  return this._withDataPromise.then(function () {
-    if (!_this14._loadingManager.loadingFailed) {
-      return func();
-    }
-  });
-};
-
-HanziWriter.prototype._setupListeners = function () {
-  var _this15 = this;
-
-  this.target.addPointerStartListener(function (evt) {
-    if (_this15.isLoadingCharData || !_this15._quiz) return;
-    evt.preventDefault();
-    _this15._forwardToQuiz('startUserStroke', evt.getPoint());
-  });
-  this.target.addPointerMoveListener(function (evt) {
-    if (_this15.isLoadingCharData || !_this15._quiz) return;
-    evt.preventDefault();
-    _this15._forwardToQuiz('continueUserStroke', evt.getPoint());
-  });
-  this.target.addPointerEndListener(function () {
-    return _this15._forwardToQuiz('endUserStroke');
-  });
-};
-
-HanziWriter.prototype._forwardToQuiz = function (method) {
-  var _quiz;
-
-  if (!this._quiz) return;
-
-  for (var _len = arguments.length, args = Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
-    args[_key - 1] = arguments[_key];
-  }
-
-  (_quiz = this._quiz)[method].apply(_quiz, args);
-};
-
-// --- Static Public API --- //
-
-HanziWriter.create = function (element, character) {
-  var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
-
-  var writer = new HanziWriter(element, options);
-  writer.setCharacter(character);
-  return writer;
-};
-
-var lastLoadingManager = null;
-var lastLoadingOptions = null;
-
-HanziWriter.loadCharacterData = function (character) {
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-
-  var loadingManager = void 0;
-  if (lastLoadingManager && lastLoadingOptions === options) {
-    loadingManager = lastLoadingManager;
-  } else {
-    loadingManager = new LoadingManager(assign({}, defaultOptions, options));
-  }
-  lastLoadingManager = loadingManager;
-  lastLoadingOptions = options;
-  return loadingManager.loadCharData(character);
-};
-
-HanziWriter.getScalingTransform = function (width, height) {
-  var padding = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 0;
-
-  var positioner = new Positioner({ width: width, height: height, padding: padding });
-  return {
-    x: positioner.xOffset,
-    y: positioner.yOffset,
-    scale: positioner.scale,
-    transform: trim('\n      translate(' + positioner.xOffset + ', ' + (positioner.height - positioner.yOffset) + ')\n      scale(' + positioner.scale + ', ' + -1 * positioner.scale + ')\n    ').replace(/\s+/g, ' ')
+  const animateStroke = (charName, stroke, speed) => {
+    const strokeNum = stroke.strokeNum;
+    const duration = (stroke.getLength() + 600) / (3 * speed);
+    return [new Mutation(`character.${charName}`, {
+      opacity: 1,
+      strokes: {
+        [strokeNum]: {
+          displayPortion: 0,
+          opacity: 1
+        }
+      }
+    }), new Mutation(`character.${charName}.strokes.${strokeNum}.displayPortion`, 1, {
+      duration
+    })];
   };
-};
-
-module.exports = HanziWriter;
-
-/***/ }),
-/* 10 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _require = __webpack_require__(0),
-    copyAndMergeDeep = _require.copyAndMergeDeep,
-    colorStringToVals = _require.colorStringToVals;
-
-function RenderState(character, options, onStateChange) {
-  this._onStateChange = onStateChange;
-  this._mutationChains = [];
-  this.state = {
-    options: {
-      drawingFadeDuration: options.drawingFadeDuration,
-      drawingWidth: options.drawingWidth,
-      drawingColor: colorStringToVals(options.drawingColor),
-      strokeColor: colorStringToVals(options.strokeColor),
-      outlineColor: colorStringToVals(options.outlineColor),
-      radicalColor: colorStringToVals(options.radicalColor || options.strokeColor),
-      highlightColor: colorStringToVals(options.highlightColor)
-    },
-    character: {
-      main: {
-        opacity: options.showCharacter ? 1 : 0,
-        strokes: {}
-      },
-      outline: {
-        opacity: options.showOutline ? 1 : 0,
-        strokes: {}
-      },
-      highlight: {
+  const animateSingleStroke = (charName, character, strokeNum, speed) => {
+    const mutationStateFunc = state => {
+      const curCharState = state.character[charName];
+      const mutationState = {
         opacity: 1,
         strokes: {}
+      };
+
+      for (let i = 0; i < character.strokes.length; i++) {
+        mutationState.strokes[i] = {
+          opacity: curCharState.opacity * curCharState.strokes[i].opacity
+        };
       }
-    },
-    userStrokes: null
+
+      return mutationState;
+    };
+
+    const stroke = character.strokes[strokeNum];
+    return [new Mutation(`character.${charName}`, mutationStateFunc), ...animateStroke(charName, stroke, speed)];
   };
-  for (var i = 0; i < character.strokes.length; i++) {
-    this.state.character.main.strokes[i] = {
+  const showStroke = (charName, strokeNum, duration) => {
+    return [new Mutation(`character.${charName}.strokes.${strokeNum}`, {
+      displayPortion: 1,
+      opacity: 1
+    }, {
+      duration,
+      force: true
+    })];
+  };
+  const animateCharacter = (charName, character, fadeDuration, speed, delayBetweenStrokes) => {
+    let mutations = hideCharacter(charName, character, fadeDuration);
+    mutations = mutations.concat(showStrokes(charName, character, 0));
+    mutations.push(new Mutation(`character.${charName}`, {
       opacity: 1,
-      displayPortion: 1
-    };
-    this.state.character.outline.strokes[i] = {
+      strokes: objRepeat({
+        opacity: 0
+      }, character.strokes.length)
+    }, {
+      force: true
+    }));
+    character.strokes.forEach((stroke, i) => {
+      if (i > 0) mutations.push(new Mutation.Delay(delayBetweenStrokes));
+      mutations = mutations.concat(animateStroke(charName, stroke, speed));
+    });
+    return mutations;
+  };
+  const animateCharacterLoop = (charName, character, fadeDuration, speed, delayBetweenStrokes, delayBetweenLoops) => {
+    const mutations = animateCharacter(charName, character, fadeDuration, speed, delayBetweenStrokes);
+    mutations.push(new Mutation.Delay(delayBetweenLoops));
+    return mutations;
+  };
+
+  const startQuiz = (character, fadeDuration, startStrokeNum) => {
+    return [...hideCharacter('main', character, fadeDuration), new Mutation('character.highlight', {
       opacity: 1,
-      displayPortion: 1
-    };
-    this.state.character.highlight.strokes[i] = {
-      opacity: 0,
-      displayPortion: 1
-    };
-  }
-}
+      strokes: objRepeat({
+        opacity: 0
+      }, character.strokes.length)
+    }, {
+      force: true
+    }), new Mutation('character.main', {
+      opacity: 1,
+      strokes: objRepeatCb(character.strokes.length, i => ({
+        opacity: i < startStrokeNum ? 1 : 0
+      }))
+    }, {
+      force: true
+    })];
+  };
+  const startUserStroke = (id, point) => {
+    return [new Mutation('quiz.activeUserStrokeId', id, {
+      force: true
+    }), new Mutation(`userStrokes.${id}`, {
+      points: [point],
+      opacity: 1
+    }, {
+      force: true
+    })];
+  };
+  const updateUserStroke = (userStrokeId, points) => {
+    return [new Mutation(`userStrokes.${userStrokeId}.points`, points, {
+      force: true
+    })];
+  };
+  const hideUserStroke = (userStrokeId, duration) => {
+    return [new Mutation(`userStrokes.${userStrokeId}.opacity`, 0, {
+      duration
+    })];
+  };
+  const removeAllUserStrokes = userStrokeIds => {
+    return (userStrokeIds === null || userStrokeIds === void 0 ? void 0 : userStrokeIds.map(userStrokeId => new Mutation(`userStrokes.${userStrokeId}`, null, {
+      force: true
+    }))) || [];
+  };
+  const highlightCompleteChar = (character, color, duration) => {
+    return [new Mutation('options.highlightColor', color), ...hideCharacter('highlight', character), ...showCharacter('highlight', character, duration / 2), ...hideCharacter('highlight', character, duration / 2)];
+  };
 
-RenderState.prototype.updateState = function (stateChanges) {
-  var nextState = copyAndMergeDeep(this.state, stateChanges);
-  this._onStateChange(nextState, this.state);
-  this.state = nextState;
-};
-
-RenderState.prototype.run = function (mutations) {
-  var _this = this;
-
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-
-  var scopes = mutations.map(function (mut) {
-    return mut.scope;
-  }).filter(function (x) {
-    return x;
+  const getDrawnPath = userStroke => ({
+    pathString: getPathString(userStroke.externalPoints),
+    points: userStroke.points.map(point => round(point))
   });
-  this.cancelMutations(scopes);
-  return new Promise(function (resolve) {
-    var mutationChain = {
-      _isActive: true,
-      _index: 0,
-      _resolve: resolve,
-      _mutations: mutations,
-      _loop: options.loop,
-      _scopes: scopes
-    };
-    _this._mutationChains.push(mutationChain);
-    _this._run(mutationChain);
-  });
-};
 
-RenderState.prototype._run = function (mutationChain) {
-  var _this2 = this;
+  class Quiz {
+    constructor(character, renderState, positioner) {
+      this._currentStrokeIndex = 0;
+      this._mistakesOnStroke = 0;
+      this._totalMistakes = 0;
+      this._character = character;
+      this._renderState = renderState;
+      this._isActive = false;
+      this._positioner = positioner;
+    }
 
-  if (!mutationChain._isActive) return;
-  var mutations = mutationChain._mutations;
-  if (mutationChain._index >= mutations.length) {
-    if (mutationChain._loop) {
-      mutationChain._index = 0; // eslint-disable-line no-param-reassign
-    } else {
-      mutationChain._isActive = false; // eslint-disable-line no-param-reassign
-      this._mutationChains = this._mutationChains.filter(function (chain) {
-        return chain !== mutationChain;
+    startQuiz(options) {
+      if (this._userStrokesIds) {
+        this._renderState.run(removeAllUserStrokes(this._userStrokesIds));
+      }
+
+      this._userStrokesIds = [];
+      this._isActive = true;
+      this._options = options;
+      const startIndex = fixIndex(options.quizStartStrokeNum, this._character.strokes.length);
+      this._currentStrokeIndex = Math.min(startIndex, this._character.strokes.length - 1);
+      this._mistakesOnStroke = 0;
+      this._totalMistakes = 0;
+      return this._renderState.run(startQuiz(this._character, options.strokeFadeDuration, this._currentStrokeIndex));
+    }
+
+    startUserStroke(externalPoint) {
+      var _this$_userStrokesIds;
+
+      if (!this._isActive) {
+        return null;
+      }
+
+      if (this._userStroke) {
+        return this.endUserStroke();
+      }
+
+      const point = this._positioner.convertExternalPoint(externalPoint);
+
+      const strokeId = counter();
+      this._userStroke = new UserStroke(strokeId, point, externalPoint);
+      (_this$_userStrokesIds = this._userStrokesIds) === null || _this$_userStrokesIds === void 0 ? void 0 : _this$_userStrokesIds.push(strokeId);
+      return this._renderState.run(startUserStroke(strokeId, point));
+    }
+
+    continueUserStroke(externalPoint) {
+      if (!this._userStroke) {
+        return Promise.resolve();
+      }
+
+      const point = this._positioner.convertExternalPoint(externalPoint);
+
+      this._userStroke.appendPoint(point, externalPoint);
+
+      const nextPoints = this._userStroke.points.slice(0);
+
+      return this._renderState.run(updateUserStroke(this._userStroke.id, nextPoints));
+    }
+
+    setPositioner(positioner) {
+      this._positioner = positioner;
+    }
+
+    endUserStroke() {
+      var _this$_options$drawin;
+
+      if (!this._userStroke) return;
+
+      this._renderState.run(hideUserStroke(this._userStroke.id, (_this$_options$drawin = this._options.drawingFadeDuration) !== null && _this$_options$drawin !== void 0 ? _this$_options$drawin : 300)); // skip single-point strokes
+
+
+      if (this._userStroke.points.length === 1) {
+        this._userStroke = undefined;
+        return;
+      }
+
+      const {
+        acceptBackwardsStrokes,
+        markStrokeCorrectAfterMisses
+      } = this._options;
+
+      const currentStroke = this._getCurrentStroke();
+
+      const {
+        isMatch,
+        meta
+      } = strokeMatches(this._userStroke, this._character, this._currentStrokeIndex, {
+        isOutlineVisible: this._renderState.state.character.outline.opacity > 0,
+        leniency: this._options.leniency,
+        averageDistanceThreshold: this._options.averageDistanceThreshold
+      }); // if markStrokeCorrectAfterMisses is passed, just force the stroke to count as correct after n tries
+
+      const isForceAccepted = markStrokeCorrectAfterMisses && this._mistakesOnStroke + 1 >= markStrokeCorrectAfterMisses;
+      const isAccepted = isMatch || isForceAccepted || meta.isStrokeBackwards && acceptBackwardsStrokes;
+
+      if (isAccepted) {
+        this._handleSuccess(meta);
+      } else {
+        this._handleFailure(meta);
+
+        const {
+          showHintAfterMisses,
+          highlightColor,
+          strokeHighlightSpeed
+        } = this._options;
+
+        if (showHintAfterMisses !== false && this._mistakesOnStroke >= showHintAfterMisses) {
+          this._renderState.run(highlightStroke(currentStroke, colorStringToVals(highlightColor), strokeHighlightSpeed));
+        }
+      }
+
+      this._userStroke = undefined;
+    }
+
+    cancel() {
+      this._isActive = false;
+
+      if (this._userStrokesIds) {
+        this._renderState.run(removeAllUserStrokes(this._userStrokesIds));
+      }
+    }
+
+    _getStrokeData({
+      isCorrect,
+      meta
+    }) {
+      return {
+        character: this._character.symbol,
+        strokeNum: this._currentStrokeIndex,
+        mistakesOnStroke: this._mistakesOnStroke,
+        totalMistakes: this._totalMistakes,
+        strokesRemaining: this._character.strokes.length - this._currentStrokeIndex - (isCorrect ? 1 : 0),
+        drawnPath: getDrawnPath(this._userStroke),
+        isBackwards: meta.isStrokeBackwards
+      };
+    }
+
+    nextStroke() {
+      if (!this._options) return;
+      const {
+        strokes,
+        symbol
+      } = this._character;
+      const {
+        onComplete,
+        highlightOnComplete,
+        strokeFadeDuration,
+        highlightCompleteColor,
+        highlightColor,
+        strokeHighlightDuration
+      } = this._options;
+      let animation = showStroke('main', this._currentStrokeIndex, strokeFadeDuration);
+      this._mistakesOnStroke = 0;
+      this._currentStrokeIndex += 1;
+      const isComplete = this._currentStrokeIndex === strokes.length;
+
+      if (isComplete) {
+        this._isActive = false;
+        onComplete === null || onComplete === void 0 ? void 0 : onComplete({
+          character: symbol,
+          totalMistakes: this._totalMistakes
+        });
+
+        if (highlightOnComplete) {
+          animation = animation.concat(highlightCompleteChar(this._character, colorStringToVals(highlightCompleteColor || highlightColor), (strokeHighlightDuration || 0) * 2));
+        }
+      }
+
+      this._renderState.run(animation);
+    }
+
+    _handleSuccess(meta) {
+      if (!this._options) return;
+      const {
+        onCorrectStroke
+      } = this._options;
+      onCorrectStroke === null || onCorrectStroke === void 0 ? void 0 : onCorrectStroke({ ...this._getStrokeData({
+          isCorrect: true,
+          meta
+        })
       });
-      // The chain is done - resolve the promise to signal it finished successfully
-      mutationChain._resolve({ canceled: false });
+      this.nextStroke();
+    }
+
+    _handleFailure(meta) {
+      var _this$_options$onMist, _this$_options;
+
+      this._mistakesOnStroke += 1;
+      this._totalMistakes += 1;
+      (_this$_options$onMist = (_this$_options = this._options).onMistake) === null || _this$_options$onMist === void 0 ? void 0 : _this$_options$onMist.call(_this$_options, this._getStrokeData({
+        isCorrect: false,
+        meta
+      }));
+    }
+
+    _getCurrentStroke() {
+      return this._character.strokes[this._currentStrokeIndex];
+    }
+
+  }
+
+  function createElm(elmType) {
+    return document.createElementNS('http://www.w3.org/2000/svg', elmType);
+  }
+  function attr(elm, name, value) {
+    elm.setAttributeNS(null, name, value);
+  }
+  function attrs(elm, attrsMap) {
+    Object.keys(attrsMap).forEach(attrName => attr(elm, attrName, attrsMap[attrName]));
+  } // inspired by https://talk.observablehq.com/t/hanzi-writer-renders-incorrectly-inside-an-observable-notebook-on-a-mobile-browser/1898
+
+  function urlIdRef(id) {
+    let prefix = '';
+
+    if (window.location && window.location.href) {
+      prefix = window.location.href.replace(/#[^#]*$/, '').replace(/"/gi, '%22');
+    }
+
+    return `url("${prefix}#${id}")`;
+  }
+  function removeElm(elm) {
+    var _elm$parentNode;
+
+    elm === null || elm === void 0 ? void 0 : (_elm$parentNode = elm.parentNode) === null || _elm$parentNode === void 0 ? void 0 : _elm$parentNode.removeChild(elm);
+  }
+
+  class StrokeRendererBase {
+    constructor(stroke) {
+      this.stroke = stroke;
+      this._pathLength = stroke.getLength() + StrokeRendererBase.STROKE_WIDTH / 2;
+    }
+
+    _getStrokeDashoffset(displayPortion) {
+      return this._pathLength * 0.999 * (1 - displayPortion);
+    }
+
+    _getColor({
+      strokeColor,
+      radicalColor
+    }) {
+      return radicalColor && this.stroke.isInRadical ? radicalColor : strokeColor;
+    }
+
+  }
+  StrokeRendererBase.STROKE_WIDTH = 200;
+
+  const STROKE_WIDTH = 200;
+  /** This is a stroke composed of several stroke parts **/
+
+  class StrokeRenderer extends StrokeRendererBase {
+    constructor(stroke) {
+      super(stroke);
+      this._oldProps = undefined;
+    }
+
+    mount(target) {
+      this._animationPath = createElm('path');
+      this._clip = createElm('clipPath');
+      this._strokePath = createElm('path');
+      const maskId = `mask-${counter()}`;
+      attr(this._clip, 'id', maskId);
+      attr(this._strokePath, 'd', this.stroke.path);
+      this._animationPath.style.opacity = '0';
+      attr(this._animationPath, 'clip-path', urlIdRef(maskId));
+      const extendedMaskPoints = extendStart(this.stroke.points, STROKE_WIDTH / 2);
+      attr(this._animationPath, 'd', getPathString(extendedMaskPoints));
+      attrs(this._animationPath, {
+        stroke: '#FFFFFF',
+        'stroke-width': STROKE_WIDTH.toString(),
+        fill: 'none',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'miter',
+        'stroke-dasharray': `${this._pathLength},${this._pathLength}`
+      });
+
+      this._clip.appendChild(this._strokePath);
+
+      target.defs.appendChild(this._clip);
+      target.svg.appendChild(this._animationPath);
+      return this;
+    }
+
+    render(props) {
+      var _this$_oldProps, _this$_oldProps2;
+
+      if (props === this._oldProps || !this._animationPath) {
+        return;
+      }
+
+      if (props.displayPortion !== ((_this$_oldProps = this._oldProps) === null || _this$_oldProps === void 0 ? void 0 : _this$_oldProps.displayPortion)) {
+        this._animationPath.style.strokeDashoffset = this._getStrokeDashoffset(props.displayPortion).toString();
+      }
+
+      const color = this._getColor(props);
+
+      if (!this._oldProps || color !== this._getColor(this._oldProps)) {
+        const {
+          r,
+          g,
+          b,
+          a
+        } = color;
+        attrs(this._animationPath, {
+          stroke: `rgba(${r},${g},${b},${a})`
+        });
+      }
+
+      if (props.opacity !== ((_this$_oldProps2 = this._oldProps) === null || _this$_oldProps2 === void 0 ? void 0 : _this$_oldProps2.opacity)) {
+        this._animationPath.style.opacity = props.opacity.toString();
+      }
+
+      this._oldProps = props;
+    }
+
+  }
+
+  class CharacterRenderer {
+    constructor(character) {
+      this._oldProps = undefined;
+      this._strokeRenderers = character.strokes.map(stroke => new StrokeRenderer(stroke));
+    }
+
+    mount(target) {
+      const subTarget = target.createSubRenderTarget();
+      this._group = subTarget.svg;
+
+      this._strokeRenderers.forEach(strokeRenderer => {
+        strokeRenderer.mount(subTarget);
+      });
+    }
+
+    render(props) {
+      var _this$_oldProps, _this$_oldProps3;
+
+      if (props === this._oldProps || !this._group) {
+        return;
+      }
+
+      const {
+        opacity,
+        strokes,
+        strokeColor,
+        radicalColor = null
+      } = props;
+
+      if (opacity !== ((_this$_oldProps = this._oldProps) === null || _this$_oldProps === void 0 ? void 0 : _this$_oldProps.opacity)) {
+        this._group.style.opacity = opacity.toString(); // MS browsers seem to have a bug where if SVG is set to display:none, it sometimes breaks.
+        // More info: https://github.com/chanind/hanzi-writer/issues/164
+        // this is just a perf improvement, so disable for MS browsers
+
+        if (!isMsBrowser) {
+          var _this$_oldProps2;
+
+          if (opacity === 0) {
+            this._group.style.display = 'none';
+          } else if (((_this$_oldProps2 = this._oldProps) === null || _this$_oldProps2 === void 0 ? void 0 : _this$_oldProps2.opacity) === 0) {
+            this._group.style.removeProperty('display');
+          }
+        }
+      }
+
+      const colorsChanged = !this._oldProps || strokeColor !== this._oldProps.strokeColor || radicalColor !== this._oldProps.radicalColor;
+
+      if (colorsChanged || strokes !== ((_this$_oldProps3 = this._oldProps) === null || _this$_oldProps3 === void 0 ? void 0 : _this$_oldProps3.strokes)) {
+        for (let i = 0; i < this._strokeRenderers.length; i++) {
+          var _this$_oldProps4;
+
+          if (!colorsChanged && (_this$_oldProps4 = this._oldProps) !== null && _this$_oldProps4 !== void 0 && _this$_oldProps4.strokes && strokes[i] === this._oldProps.strokes[i]) {
+            continue;
+          }
+
+          this._strokeRenderers[i].render({
+            strokeColor,
+            radicalColor,
+            opacity: strokes[i].opacity,
+            displayPortion: strokes[i].displayPortion
+          });
+        }
+      }
+
+      this._oldProps = props;
+    }
+
+  }
+
+  class UserStrokeRenderer {
+    constructor() {
+      this._oldProps = undefined;
+    }
+
+    mount(target) {
+      this._path = createElm('path');
+      target.svg.appendChild(this._path);
+    }
+
+    render(props) {
+      var _this$_oldProps, _this$_oldProps2, _this$_oldProps3, _this$_oldProps4;
+
+      if (!this._path || props === this._oldProps) {
+        return;
+      }
+
+      if (props.strokeColor !== ((_this$_oldProps = this._oldProps) === null || _this$_oldProps === void 0 ? void 0 : _this$_oldProps.strokeColor) || props.strokeWidth !== ((_this$_oldProps2 = this._oldProps) === null || _this$_oldProps2 === void 0 ? void 0 : _this$_oldProps2.strokeWidth)) {
+        const {
+          r,
+          g,
+          b,
+          a
+        } = props.strokeColor;
+        attrs(this._path, {
+          fill: 'none',
+          stroke: `rgba(${r},${g},${b},${a})`,
+          'stroke-width': props.strokeWidth.toString(),
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        });
+      }
+
+      if (props.opacity !== ((_this$_oldProps3 = this._oldProps) === null || _this$_oldProps3 === void 0 ? void 0 : _this$_oldProps3.opacity)) {
+        attr(this._path, 'opacity', props.opacity.toString());
+      }
+
+      if (props.points !== ((_this$_oldProps4 = this._oldProps) === null || _this$_oldProps4 === void 0 ? void 0 : _this$_oldProps4.points)) {
+        attr(this._path, 'd', getPathString(props.points));
+      }
+
+      this._oldProps = props;
+    }
+
+    destroy() {
+      removeElm(this._path);
+    }
+
+  }
+
+  class HanziWriterRenderer {
+    constructor(character, positioner) {
+      this._character = character;
+      this._positioner = positioner;
+      this._mainCharRenderer = new CharacterRenderer(character);
+      this._outlineCharRenderer = new CharacterRenderer(character);
+      this._highlightCharRenderer = new CharacterRenderer(character);
+      this._userStrokeRenderers = {};
+    }
+
+    mount(target) {
+      const positionedTarget = target.createSubRenderTarget();
+      const group = positionedTarget.svg;
+      const {
+        xOffset,
+        yOffset,
+        height,
+        scale
+      } = this._positioner;
+      attr(group, 'transform', `translate(${xOffset}, ${height - yOffset}) scale(${scale}, ${-1 * scale})`);
+
+      this._outlineCharRenderer.mount(positionedTarget);
+
+      this._mainCharRenderer.mount(positionedTarget);
+
+      this._highlightCharRenderer.mount(positionedTarget);
+
+      this._positionedTarget = positionedTarget;
+    }
+
+    render(props) {
+      const {
+        main,
+        outline,
+        highlight
+      } = props.character;
+      const {
+        outlineColor,
+        radicalColor,
+        highlightColor,
+        strokeColor,
+        drawingWidth,
+        drawingColor
+      } = props.options;
+
+      this._outlineCharRenderer.render({
+        opacity: outline.opacity,
+        strokes: outline.strokes,
+        strokeColor: outlineColor
+      });
+
+      this._mainCharRenderer.render({
+        opacity: main.opacity,
+        strokes: main.strokes,
+        strokeColor,
+        radicalColor: radicalColor
+      });
+
+      this._highlightCharRenderer.render({
+        opacity: highlight.opacity,
+        strokes: highlight.strokes,
+        strokeColor: highlightColor
+      });
+
+      const userStrokes = props.userStrokes || {};
+
+      for (const userStrokeId in this._userStrokeRenderers) {
+        if (!userStrokes[userStrokeId]) {
+          var _this$_userStrokeRend;
+
+          (_this$_userStrokeRend = this._userStrokeRenderers[userStrokeId]) === null || _this$_userStrokeRend === void 0 ? void 0 : _this$_userStrokeRend.destroy();
+          delete this._userStrokeRenderers[userStrokeId];
+        }
+      }
+
+      for (const userStrokeId in userStrokes) {
+        const stroke = userStrokes[userStrokeId];
+
+        if (!stroke) {
+          continue;
+        }
+
+        const userStrokeProps = {
+          strokeWidth: drawingWidth,
+          strokeColor: drawingColor,
+          ...stroke
+        };
+
+        const strokeRenderer = (() => {
+          if (this._userStrokeRenderers[userStrokeId]) {
+            return this._userStrokeRenderers[userStrokeId];
+          }
+
+          const newStrokeRenderer = new UserStrokeRenderer();
+          newStrokeRenderer.mount(this._positionedTarget);
+          this._userStrokeRenderers[userStrokeId] = newStrokeRenderer;
+          return newStrokeRenderer;
+        })();
+
+        strokeRenderer.render(userStrokeProps);
+      }
+    }
+
+    destroy() {
+      removeElm(this._positionedTarget.svg);
+      this._positionedTarget.defs.innerHTML = '';
+    }
+
+  }
+
+  /** Generic render target */
+  class RenderTargetBase {
+    constructor(node) {
+      this.node = node;
+    }
+
+    addPointerStartListener(callback) {
+      this.node.addEventListener('mousedown', evt => {
+        callback(this._eventify(evt, this._getMousePoint));
+      });
+      this.node.addEventListener('touchstart', evt => {
+        callback(this._eventify(evt, this._getTouchPoint));
+      });
+    }
+
+    addPointerMoveListener(callback) {
+      this.node.addEventListener('mousemove', evt => {
+        callback(this._eventify(evt, this._getMousePoint));
+      });
+      this.node.addEventListener('touchmove', evt => {
+        callback(this._eventify(evt, this._getTouchPoint));
+      });
+    }
+
+    addPointerEndListener(callback) {
+      // TODO: find a way to not need global listeners
+      document.addEventListener('mouseup', callback);
+      document.addEventListener('touchend', callback);
+    }
+
+    getBoundingClientRect() {
+      return this.node.getBoundingClientRect();
+    }
+
+    updateDimensions(width, height) {
+      this.node.setAttribute('width', `${width}`);
+      this.node.setAttribute('height', `${height}`);
+    }
+
+    _eventify(evt, pointFunc) {
+      return {
+        getPoint: () => pointFunc.call(this, evt),
+        preventDefault: () => evt.preventDefault()
+      };
+    }
+
+    _getMousePoint(evt) {
+      const {
+        left,
+        top
+      } = this.getBoundingClientRect();
+      const x = evt.clientX - left;
+      const y = evt.clientY - top;
+      return {
+        x,
+        y
+      };
+    }
+
+    _getTouchPoint(evt) {
+      const {
+        left,
+        top
+      } = this.getBoundingClientRect();
+      const x = evt.touches[0].clientX - left;
+      const y = evt.touches[0].clientY - top;
+      return {
+        x,
+        y
+      };
+    }
+
+  }
+
+  class RenderTarget extends RenderTargetBase {
+    constructor(svg, defs) {
+      super(svg);
+      this.svg = svg;
+      this.defs = defs;
+
+      if ('createSVGPoint' in svg) {
+        this._pt = svg.createSVGPoint();
+      }
+    }
+
+    static init(elmOrId, width = '100%', height = '100%') {
+      const element = (() => {
+        if (typeof elmOrId === 'string') {
+          return document.getElementById(elmOrId);
+        }
+
+        return elmOrId;
+      })();
+
+      if (!element) {
+        throw new Error(`HanziWriter target element not found: ${elmOrId}`);
+      }
+
+      const nodeType = element.nodeName.toUpperCase();
+
+      const svg = (() => {
+        if (nodeType === 'SVG' || nodeType === 'G') {
+          return element;
+        } else {
+          const svg = createElm('svg');
+          element.appendChild(svg);
+          return svg;
+        }
+      })();
+
+      attrs(svg, {
+        width,
+        height
+      });
+      const defs = createElm('defs');
+      svg.appendChild(defs);
+      return new RenderTarget(svg, defs);
+    }
+
+    createSubRenderTarget() {
+      const group = createElm('g');
+      this.svg.appendChild(group);
+      return new RenderTarget(group, this.defs);
+    }
+
+    _getMousePoint(evt) {
+      if (this._pt) {
+        this._pt.x = evt.clientX;
+        this._pt.y = evt.clientY;
+
+        if ('getScreenCTM' in this.node) {
+          var _this$node$getScreenC;
+
+          const localPt = this._pt.matrixTransform((_this$node$getScreenC = this.node.getScreenCTM()) === null || _this$node$getScreenC === void 0 ? void 0 : _this$node$getScreenC.inverse());
+
+          return {
+            x: localPt.x,
+            y: localPt.y
+          };
+        }
+      }
+
+      return super._getMousePoint.call(this, evt);
+    }
+
+    _getTouchPoint(evt) {
+      if (this._pt) {
+        this._pt.x = evt.touches[0].clientX;
+        this._pt.y = evt.touches[0].clientY;
+
+        if ('getScreenCTM' in this.node) {
+          var _this$node$getScreenC2;
+
+          const localPt = this._pt.matrixTransform((_this$node$getScreenC2 = this.node.getScreenCTM()) === null || _this$node$getScreenC2 === void 0 ? void 0 : _this$node$getScreenC2.inverse());
+
+          return {
+            x: localPt.x,
+            y: localPt.y
+          };
+        }
+      }
+
+      return super._getTouchPoint(evt);
+    }
+
+  }
+
+  var svgRenderer = {
+    HanziWriterRenderer,
+    createRenderTarget: RenderTarget.init
+  };
+
+  const drawPath = (ctx, points) => {
+    ctx.beginPath();
+    const start = points[0];
+    const remainingPoints = points.slice(1);
+    ctx.moveTo(start.x, start.y);
+
+    for (const point of remainingPoints) {
+      ctx.lineTo(point.x, point.y);
+    }
+
+    ctx.stroke();
+  };
+  /**
+   * Break a path string into a series of canvas path commands
+   *
+   * Note: only works with the subset of SVG paths used by MakeMeAHanzi data
+   * @param pathString
+   */
+
+  const pathStringToCanvas = pathString => {
+    const pathParts = pathString.split(/(^|\s+)(?=[A-Z])/).filter(part => part !== ' ');
+    const commands = [ctx => ctx.beginPath()];
+
+    for (const part of pathParts) {
+      const [cmd, ...rawParams] = part.split(/\s+/);
+      const params = rawParams.map(param => parseFloat(param));
+
+      if (cmd === 'M') {
+        commands.push(ctx => ctx.moveTo(...params));
+      } else if (cmd === 'L') {
+        commands.push(ctx => ctx.lineTo(...params));
+      } else if (cmd === 'C') {
+        commands.push(ctx => ctx.bezierCurveTo(...params));
+      } else if (cmd === 'Q') {
+        commands.push(ctx => ctx.quadraticCurveTo(...params));
+      } else ;
+    }
+
+    return ctx => commands.forEach(cmd => cmd(ctx));
+  };
+
+  /** this is a stroke composed of several stroke parts */
+
+  class StrokeRenderer$1 extends StrokeRendererBase {
+    constructor(stroke, usePath2D = true) {
+      super(stroke);
+
+      if (usePath2D && Path2D) {
+        this._path2D = new Path2D(this.stroke.path);
+      } else {
+        this._pathCmd = pathStringToCanvas(this.stroke.path);
+      }
+
+      this._extendedMaskPoints = extendStart(this.stroke.points, StrokeRendererBase.STROKE_WIDTH / 2);
+    }
+
+    render(ctx, props) {
+      if (props.opacity < 0.05) {
+        return;
+      }
+
+      ctx.save();
+
+      if (this._path2D) {
+        ctx.clip(this._path2D);
+      } else {
+        var _this$_pathCmd;
+
+        (_this$_pathCmd = this._pathCmd) === null || _this$_pathCmd === void 0 ? void 0 : _this$_pathCmd.call(this, ctx); // wechat bugs out if the clip path isn't stroked or filled
+
+        ctx.globalAlpha = 0;
+        ctx.stroke();
+        ctx.clip();
+      }
+
+      const {
+        r,
+        g,
+        b,
+        a
+      } = this._getColor(props);
+
+      const color = a === 1 ? `rgb(${r},${g},${b})` : `rgb(${r},${g},${b},${a})`;
+
+      const dashOffset = this._getStrokeDashoffset(props.displayPortion);
+
+      ctx.globalAlpha = props.opacity;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = StrokeRendererBase.STROKE_WIDTH;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round'; // wechat sets dashOffset as a second param here. Should be harmless for browsers to add here too
+      // @ts-ignore
+
+      ctx.setLineDash([this._pathLength, this._pathLength], dashOffset);
+      ctx.lineDashOffset = dashOffset;
+      drawPath(ctx, this._extendedMaskPoints);
+      ctx.restore();
+    }
+
+  }
+
+  class CharacterRenderer$1 {
+    constructor(character) {
+      this._strokeRenderers = character.strokes.map(stroke => new StrokeRenderer$1(stroke));
+    }
+
+    render(ctx, props) {
+      if (props.opacity < 0.05) return;
+      const {
+        opacity,
+        strokeColor,
+        radicalColor,
+        strokes
+      } = props;
+
+      for (let i = 0; i < this._strokeRenderers.length; i++) {
+        this._strokeRenderers[i].render(ctx, {
+          strokeColor,
+          radicalColor,
+          opacity: strokes[i].opacity * opacity,
+          displayPortion: strokes[i].displayPortion || 0
+        });
+      }
+    }
+
+  }
+
+  function renderUserStroke(ctx, props) {
+    if (props.opacity < 0.05) {
       return;
     }
+
+    const {
+      opacity,
+      strokeWidth,
+      strokeColor,
+      points
+    } = props;
+    const {
+      r,
+      g,
+      b,
+      a
+    } = strokeColor;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.lineWidth = strokeWidth;
+    ctx.strokeStyle = `rgba(${r},${g},${b},${a})`;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    drawPath(ctx, points);
+    ctx.restore();
   }
 
-  var activeMutation = mutationChain._mutations[mutationChain._index];
-  activeMutation.run(this).then(function () {
-    if (mutationChain._isActive) {
-      mutationChain._index++; // eslint-disable-line no-param-reassign
-      _this2._run(mutationChain);
+  class HanziWriterRenderer$1 {
+    constructor(character, positioner) {
+      this.destroy = noop;
+      this._character = character;
+      this._positioner = positioner;
+      this._mainCharRenderer = new CharacterRenderer$1(character);
+      this._outlineCharRenderer = new CharacterRenderer$1(character);
+      this._highlightCharRenderer = new CharacterRenderer$1(character);
     }
-  });
-};
 
-RenderState.prototype._getActiveMutations = function () {
-  return this._mutationChains.map(function (chain) {
-    return chain._mutations[chain._index];
-  });
-};
+    mount(target) {
+      this._target = target;
+    }
 
-RenderState.prototype.pauseAll = function () {
-  this._getActiveMutations().forEach(function (mutation) {
-    return mutation.pause();
-  });
-};
+    _animationFrame(cb) {
+      const {
+        width,
+        height,
+        scale,
+        xOffset,
+        yOffset
+      } = this._positioner;
 
-RenderState.prototype.resumeAll = function () {
-  this._getActiveMutations().forEach(function (mutation) {
-    return mutation.resume();
-  });
-};
+      const ctx = this._target.getContext();
 
-RenderState.prototype.cancelMutations = function (scopes) {
-  var _this3 = this;
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.translate(xOffset, height - yOffset);
+      ctx.transform(1, 0, 0, -1, 0, 0);
+      ctx.scale(scale, scale);
+      cb(ctx);
+      ctx.restore(); // @ts-expect-error Verify if this is still needed for the "wechat miniprogram".
 
-  this._mutationChains.forEach(function (chain) {
-    chain._scopes.forEach(function (chainScope) {
-      scopes.forEach(function (scope) {
-        if (chainScope.indexOf(scope) >= 0 || scope.indexOf(chainScope) >= 0) {
-          _this3._cancelMutationChain(chain);
+      if (ctx.draw) {
+        // @ts-expect-error
+        ctx.draw();
+      }
+    }
+
+    render(props) {
+      const {
+        outline,
+        main,
+        highlight
+      } = props.character;
+      const {
+        outlineColor,
+        strokeColor,
+        radicalColor,
+        highlightColor,
+        drawingColor,
+        drawingWidth
+      } = props.options;
+
+      this._animationFrame(ctx => {
+        this._outlineCharRenderer.render(ctx, {
+          opacity: outline.opacity,
+          strokes: outline.strokes,
+          strokeColor: outlineColor
+        });
+
+        this._mainCharRenderer.render(ctx, {
+          opacity: main.opacity,
+          strokes: main.strokes,
+          strokeColor: strokeColor,
+          radicalColor: radicalColor
+        });
+
+        this._highlightCharRenderer.render(ctx, {
+          opacity: highlight.opacity,
+          strokes: highlight.strokes,
+          strokeColor: highlightColor
+        });
+
+        const userStrokes = props.userStrokes || {};
+
+        for (const userStrokeId in userStrokes) {
+          const userStroke = userStrokes[userStrokeId];
+
+          if (userStroke) {
+            const userStrokeProps = {
+              strokeWidth: drawingWidth,
+              strokeColor: drawingColor,
+              ...userStroke
+            };
+            renderUserStroke(ctx, userStrokeProps);
+          }
         }
       });
-    });
-  });
-};
+    }
 
-RenderState.prototype.cancelAll = function () {
-  this.cancelMutations(['']);
-};
-
-RenderState.prototype._cancelMutationChain = function (mutationChain) {
-  mutationChain._isActive = false; // eslint-disable-line no-param-reassign
-  for (var i = mutationChain._index; i < mutationChain._mutations.length; i++) {
-    mutationChain._mutations[i].cancel(this);
   }
-  if (mutationChain._resolve) {
-    mutationChain._resolve({ canceled: true });
+
+  class RenderTarget$1 extends RenderTargetBase {
+    constructor(canvas) {
+      super(canvas);
+    }
+
+    static init(elmOrId, width = '100%', height = '100%') {
+      const element = (() => {
+        if (typeof elmOrId === 'string') {
+          return document.getElementById(elmOrId);
+        }
+
+        return elmOrId;
+      })();
+
+      if (!element) {
+        throw new Error(`HanziWriter target element not found: ${elmOrId}`);
+      }
+
+      const nodeType = element.nodeName.toUpperCase();
+
+      const canvas = (() => {
+        if (nodeType === 'CANVAS') {
+          return element;
+        }
+
+        const canvas = document.createElement('canvas');
+        element.appendChild(canvas);
+        return canvas;
+      })();
+
+      canvas.setAttribute('width', width);
+      canvas.setAttribute('height', height);
+      return new RenderTarget$1(canvas);
+    }
+
+    getContext() {
+      return this.node.getContext('2d');
+    }
+
   }
-  this._mutationChains = this._mutationChains.filter(function (chain) {
-    return chain !== mutationChain;
-  });
-};
 
-module.exports = RenderState;
-
-/***/ }),
-/* 11 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _slicedToArray = function () { function sliceIterator(arr, i) { var _arr = []; var _n = true; var _d = false; var _e = undefined; try { for (var _i = arr[Symbol.iterator](), _s; !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"]) _i["return"](); } finally { if (_d) throw _e; } } return _arr; } return function (arr, i) { if (Array.isArray(arr)) { return arr; } else if (Symbol.iterator in Object(arr)) { return sliceIterator(arr, i); } else { throw new TypeError("Invalid attempt to destructure non-iterable instance"); } }; }();
-
-var Stroke = __webpack_require__(12);
-var Character = __webpack_require__(13);
-
-var generateStrokes = function generateStrokes(charJson) {
-  var isInRadical = function isInRadical(strokeNum) {
-    return charJson.radStrokes && charJson.radStrokes.indexOf(strokeNum) >= 0;
+  var canvasRenderer = {
+    HanziWriterRenderer: HanziWriterRenderer$1,
+    createRenderTarget: RenderTarget$1.init
   };
 
-  return charJson.strokes.map(function (path, index) {
-    var points = charJson.medians[index].map(function (pointData) {
-      var _pointData = _slicedToArray(pointData, 2),
-          x = _pointData[0],
-          y = _pointData[1];
+  const VERSION = '2.0.1';
 
-      return { x: x, y: y };
-    });
-    return new Stroke(path, points, index, isInRadical(index));
-  });
-};
+  const getCharDataUrl = char => `https://cdn.jsdelivr.net/npm/hanzi-writer-data@${VERSION}/${char}.json`;
 
-var parseCharData = function parseCharData(symbol, charJson) {
-  var strokes = generateStrokes(charJson);
-  return new Character(symbol, strokes);
-};
+  const defaultCharDataLoader = (char, onLoad, onError) => {
+    // load char data from hanziwriter cdn (currently hosted on jsdelivr)
+    const xhr = new XMLHttpRequest();
 
-module.exports = parseCharData;
+    if (xhr.overrideMimeType) {
+      // IE 9 and 10 don't seem to support this...
+      xhr.overrideMimeType('application/json');
+    }
 
-/***/ }),
-/* 12 */
-/***/ (function(module, exports, __webpack_require__) {
+    xhr.open('GET', getCharDataUrl(char), true);
 
-"use strict";
+    xhr.onerror = event => {
+      onError(xhr, event);
+    };
 
+    xhr.onreadystatechange = () => {
+      // TODO: error handling
+      if (xhr.readyState !== 4) return;
 
-var _require = __webpack_require__(2),
-    subtract = _require.subtract,
-    distance = _require.distance,
-    length = _require.length;
+      if (xhr.status === 200) {
+        onLoad(JSON.parse(xhr.responseText));
+      } else if (xhr.status !== 0 && onError) {
+        onError(xhr);
+      }
+    };
 
-function Stroke(path, points, strokeNum) {
-  var isInRadical = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
-
-  this.path = path;
-  this.points = points;
-  this.strokeNum = strokeNum;
-  this.isInRadical = isInRadical;
-}
-
-Stroke.prototype.getStartingPoint = function () {
-  return this.points[0];
-};
-
-Stroke.prototype.getEndingPoint = function () {
-  return this.points[this.points.length - 1];
-};
-
-Stroke.prototype.getLength = function () {
-  return length(this.points);
-};
-
-Stroke.prototype.getVectors = function () {
-  var lastPoint = this.points[0];
-  var pointsSansFirst = this.points.slice(1);
-  return pointsSansFirst.map(function (point) {
-    var vector = subtract(point, lastPoint);
-    lastPoint = point;
-    return vector;
-  });
-};
-
-Stroke.prototype.getDistance = function (point) {
-  var distances = this.points.map(function (strokePoint) {
-    return distance(strokePoint, point);
-  });
-  return Math.min.apply(Math, distances);
-};
-
-Stroke.prototype.getAverageDistance = function (points) {
-  var _this = this;
-
-  var totalDist = points.reduce(function (acc, point) {
-    return acc + _this.getDistance(point);
-  }, 0);
-  return totalDist / points.length;
-};
-
-module.exports = Stroke;
-
-/***/ }),
-/* 13 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-function Character(symbol, strokes) {
-  this.symbol = symbol;
-  this.strokes = strokes;
-}
-
-module.exports = Character;
-
-/***/ }),
-/* 14 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-// All makemeahanzi characters have the same bounding box
-var CHARACTER_BOUNDS = [{ x: 0, y: -124 }, { x: 1024, y: 900 }];
-
-function Positioner(options) {
-  this._options = options;
-  this.width = options.width;
-  this.height = options.height;
-  this._calculateScaleAndOffset();
-}
-
-Positioner.prototype.convertExternalPoint = function (point) {
-  var x = (point.x - this.xOffset) / this.scale;
-  var y = (this.height - this.yOffset - point.y) / this.scale;
-  return { x: x, y: y };
-};
-
-Positioner.prototype._calculateScaleAndOffset = function () {
-  var bounds = CHARACTER_BOUNDS;
-  var preScaledWidth = bounds[1].x - bounds[0].x;
-  var preScaledHeight = bounds[1].y - bounds[0].y;
-  var effectiveWidth = this.width - 2 * this._options.padding;
-  var effectiveHeight = this.height - 2 * this._options.padding;
-  var scaleX = effectiveWidth / preScaledWidth;
-  var scaleY = effectiveHeight / preScaledHeight;
-
-  this.scale = Math.min(scaleX, scaleY);
-
-  var xCenteringBuffer = this._options.padding + (effectiveWidth - this.scale * preScaledWidth) / 2;
-  var yCenteringBuffer = this._options.padding + (effectiveHeight - this.scale * preScaledHeight) / 2;
-
-  this.xOffset = -1 * bounds[0].x * this.scale + xCenteringBuffer;
-  this.yOffset = -1 * bounds[0].y * this.scale + yCenteringBuffer;
-};
-
-module.exports = Positioner;
-
-/***/ }),
-/* 15 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var strokeMatches = __webpack_require__(16);
-var UserStroke = __webpack_require__(17);
-
-var _require = __webpack_require__(0),
-    callIfExists = _require.callIfExists,
-    counter = _require.counter;
-
-var quizActions = __webpack_require__(18);
-var geometry = __webpack_require__(2);
-var characterActions = __webpack_require__(4);
-
-var getDrawnPath = function getDrawnPath(userStroke) {
-  return {
-    pathString: geometry.getPathString(userStroke.externalPoints),
-    points: userStroke.points.map(function (point) {
-      return geometry.round(point);
-    })
+    xhr.send(null);
   };
-};
 
-function Quiz(character, renderState, positioner) {
-  this._character = character;
-  this._renderState = renderState;
-  this._isActive = false;
-  this._positioner = positioner;
-}
-
-Quiz.prototype.startQuiz = function (options) {
-  this._isActive = true;
-  this._options = options;
-  this._currentStrokeIndex = 0;
-  this._numRecentMistakes = 0;
-  this._totalMistakes = 0;
-  this._drawnStrokes = [];
-  this._renderState.run(quizActions.startQuiz(this._character, options.strokeFadeDuration));
-};
-
-Quiz.prototype.startUserStroke = function (externalPoint) {
-  var point = this._positioner.convertExternalPoint(externalPoint);
-  if (!this._isActive) return null;
-  if (this._userStroke) return this.endUserStroke();
-  var strokeId = counter();
-  this._userStroke = new UserStroke(strokeId, point, externalPoint);
-  this._renderState.run(quizActions.startUserStroke(strokeId, point));
-};
-
-Quiz.prototype.continueUserStroke = function (externalPoint) {
-  if (!this._userStroke) return;
-  var point = this._positioner.convertExternalPoint(externalPoint);
-  this._userStroke.appendPoint(point, externalPoint);
-  var nextPoints = this._userStroke.points.slice(0);
-  this._renderState.run(quizActions.updateUserStroke(this._userStroke.id, nextPoints));
-};
-
-Quiz.prototype.endUserStroke = function () {
-  if (!this._userStroke) return;
-
-  this._renderState.run(quizActions.removeUserStroke(this._userStroke.id, this._options.drawingFadeDuration));
-  // skip single-point strokes
-  if (this._userStroke.points.length === 1) {
-    this._userStroke = null;
-    return;
-  }
-
-  var currentStroke = this._getCurrentStroke();
-  var isOutlineVisible = this._renderState.state.character.outline.opacity > 0;
-  var isMatch = strokeMatches(this._userStroke, this._character, this._currentStrokeIndex, {
-    isOutlineVisible: isOutlineVisible,
-    leniency: this._options.leniency
-  });
-
-  if (isMatch) {
-    this._handleSuccess(currentStroke);
-  } else {
-    this._handleFailure();
-    if (this._numRecentMistakes >= this._options.showHintAfterMisses) {
-      this._renderState.run(quizActions.highlightStroke(currentStroke, this._options.highlightColor, this._options.strokeHighlightSpeed));
-    }
-  }
-  this._userStroke = null;
-};
-
-Quiz.prototype.cancel = function () {
-  this._isActive = false;
-  if (this._userStroke) {
-    this._renderState.run(quizActions.removeUserStroke(this._userStroke.id, this._options.drawingFadeDuration));
-  }
-};
-
-Quiz.prototype._handleSuccess = function (stroke) {
-  callIfExists(this._options.onCorrectStroke, {
-    character: this._character.symbol,
-    strokeNum: this._currentStrokeIndex,
-    mistakesOnStroke: this._numRecentMistakes,
-    totalMistakes: this._totalMistakes,
-    strokesRemaining: this._character.strokes.length - this._currentStrokeIndex - 1,
-    drawnPath: getDrawnPath(this._userStroke)
-  });
-  var animation = characterActions.showStroke('main', this._currentStrokeIndex, this._options.strokeFadeDuration);
-  this._currentStrokeIndex += 1;
-  this._numRecentMistakes = 0;
-
-  if (this._currentStrokeIndex === this._character.strokes.length) {
-    this._isActive = false;
-    callIfExists(this._options.onComplete, {
-      character: this._character.symbol,
-      totalMistakes: this._totalMistakes
-    });
-    if (this._options.highlightOnComplete) {
-      animation = animation.concat(quizActions.highlightCompleteChar(this._character, this._options.highlightCompleteColor, this._options.strokeHighlightDuration * 2));
-    }
-  }
-  this._renderState.run(animation);
-};
-
-Quiz.prototype._handleFailure = function () {
-  this._numRecentMistakes += 1;
-  this._totalMistakes += 1;
-  callIfExists(this._options.onMistake, {
-    character: this._character.symbol,
-    strokeNum: this._currentStrokeIndex,
-    mistakesOnStroke: this._numRecentMistakes,
-    totalMistakes: this._totalMistakes,
-    strokesRemaining: this._character.strokes.length - this._currentStrokeIndex,
-    drawnPath: getDrawnPath(this._userStroke)
-  });
-};
-
-Quiz.prototype._getCurrentStroke = function () {
-  return this._character.strokes[this._currentStrokeIndex];
-};
-
-module.exports = Quiz;
-
-/***/ }),
-/* 16 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _require = __webpack_require__(0),
-    average = _require.average,
-    assign = _require.assign;
-
-var _require2 = __webpack_require__(2),
-    cosineSimilarity = _require2.cosineSimilarity,
-    equals = _require2.equals,
-    frechetDist = _require2.frechetDist,
-    distance = _require2.distance,
-    subtract = _require2.subtract,
-    normalizeCurve = _require2.normalizeCurve,
-    rotate = _require2.rotate,
-    length = _require2.length;
-
-var AVG_DIST_THRESHOLD = 350; // bigger = more lenient
-var COSINE_SIMILARITY_THRESHOLD = 0; // -1 to 1, smaller = more lenient
-var START_AND_END_DIST_THRESHOLD = 250; // bigger = more lenient
-var FRECHET_THRESHOLD = 0.40; // bigger = more lenient
-var MIN_LEN_THRESHOLD = 0.35; // smaller = more lenient
-
-var startAndEndMatches = function startAndEndMatches(points, closestStroke, leniency) {
-  var startingDist = distance(closestStroke.getStartingPoint(), points[0]);
-  var endingDist = distance(closestStroke.getEndingPoint(), points[points.length - 1]);
-  return startingDist <= START_AND_END_DIST_THRESHOLD * leniency && endingDist <= START_AND_END_DIST_THRESHOLD * leniency;
-};
-
-// returns a list of the direction of all segments in the line connecting the points
-var getEdgeVectors = function getEdgeVectors(points) {
-  var vectors = [];
-  var lastPoint = points[0];
-  points.slice(1).forEach(function (point) {
-    vectors.push(subtract(point, lastPoint));
-    lastPoint = point;
-  });
-  return vectors;
-};
-
-var directionMatches = function directionMatches(points, stroke) {
-  var edgeVectors = getEdgeVectors(points);
-  var strokeVectors = stroke.getVectors();
-  var similarities = edgeVectors.map(function (edgeVector) {
-    var strokeSimilarities = strokeVectors.map(function (strokeVector) {
-      return cosineSimilarity(strokeVector, edgeVector);
-    });
-    return Math.max.apply(Math, strokeSimilarities);
-  });
-  var avgSimilarity = average(similarities);
-  return avgSimilarity > COSINE_SIMILARITY_THRESHOLD;
-};
-
-var lengthMatches = function lengthMatches(points, stroke, leniency) {
-  return leniency * (length(points) + 25) / (stroke.getLength() + 25) >= MIN_LEN_THRESHOLD;
-};
-
-var stripDuplicates = function stripDuplicates(points) {
-  if (points.length < 2) return points;
-  var dedupedPoints = [points[0]];
-  points.slice(1).forEach(function (point) {
-    if (!equals(point, dedupedPoints[dedupedPoints.length - 1])) {
-      dedupedPoints.push(point);
-    }
-  });
-  return dedupedPoints;
-};
-
-var SHAPE_FIT_ROTATIONS = [Math.PI / 16, Math.PI / 32, 0, -1 * Math.PI / 32, -1 * Math.PI / 16];
-
-var shapeFit = function shapeFit(curve1, curve2, leniency) {
-  var normCurve1 = normalizeCurve(curve1);
-  var normCurve2 = normalizeCurve(curve2);
-  var minDist = Infinity;
-  SHAPE_FIT_ROTATIONS.forEach(function (theta) {
-    var dist = frechetDist(normCurve1, rotate(normCurve2, theta));
-    if (dist < minDist) {
-      minDist = dist;
-    }
-  });
-  return minDist <= FRECHET_THRESHOLD * leniency;
-};
-
-var getMatchData = function getMatchData(points, stroke, options) {
-  var _options$leniency = options.leniency,
-      leniency = _options$leniency === undefined ? 1 : _options$leniency,
-      _options$isOutlineVis = options.isOutlineVisible,
-      isOutlineVisible = _options$isOutlineVis === undefined ? false : _options$isOutlineVis;
-
-  var avgDist = stroke.getAverageDistance(points);
-  var distMod = isOutlineVisible || stroke.strokeNum > 0 ? 0.5 : 1;
-  var withinDistThresh = avgDist <= AVG_DIST_THRESHOLD * distMod * leniency;
-  // short circuit for faster matching
-  if (!withinDistThresh) {
-    return { isMatch: false, avgDist: avgDist };
-  }
-  var startAndEndMatch = startAndEndMatches(points, stroke, leniency);
-  var directionMatch = directionMatches(points, stroke);
-  var shapeMatch = shapeFit(points, stroke.points, leniency);
-  var lengthMatch = lengthMatches(points, stroke, leniency);
-  return {
-    isMatch: withinDistThresh && startAndEndMatch && directionMatch && shapeMatch && lengthMatch,
-    avgDist: avgDist
+  const defaultOptions = {
+    charDataLoader: defaultCharDataLoader,
+    onLoadCharDataError: null,
+    onLoadCharDataSuccess: null,
+    showOutline: true,
+    showCharacter: true,
+    renderer: 'svg',
+    // positioning options
+    width: 0,
+    height: 0,
+    padding: 20,
+    // animation options
+    strokeAnimationSpeed: 1,
+    strokeFadeDuration: 400,
+    strokeHighlightDuration: 200,
+    strokeHighlightSpeed: 2,
+    delayBetweenStrokes: 1000,
+    delayBetweenLoops: 2000,
+    // colors
+    strokeColor: '#555',
+    radicalColor: null,
+    highlightColor: '#AAF',
+    outlineColor: '#DDD',
+    drawingColor: '#333',
+    // quiz options
+    leniency: 1,
+    showHintAfterMisses: 3,
+    highlightOnComplete: true,
+    highlightCompleteColor: null,
+    markStrokeCorrectAfterMisses: false,
+    acceptBackwardsStrokes: false,
+    quizStartStrokeNum: 0,
+    averageDistanceThreshold: 350,
+    // undocumented obscure options
+    drawingFadeDuration: 300,
+    drawingWidth: 4,
+    strokeWidth: 2,
+    outlineWidth: 2,
+    rendererOverride: {}
   };
-};
 
-var strokeMatches = function strokeMatches(userStroke, character, strokeNum) {
-  var options = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : {};
+  class LoadingManager {
+    constructor(options) {
+      this._loadCounter = 0;
+      this._isLoading = false;
+      /** use this to attribute to determine if there was a problem with loading */
 
-  var points = stripDuplicates(userStroke.points);
-  if (points.length < 2) return null;
-
-  var strokeMatchData = getMatchData(points, character.strokes[strokeNum], options);
-  if (!strokeMatchData.isMatch) return false;
-
-  // if there is a better match among strokes the user hasn't drawn yet, the user probably drew the wrong stroke
-  var laterStrokes = character.strokes.slice(strokeNum + 1);
-  var closestMatchDist = strokeMatchData.avgDist;
-  for (var i = 0; i < laterStrokes.length; i++) {
-    var laterMatchData = getMatchData(points, laterStrokes[i], options);
-    if (laterMatchData.isMatch && laterMatchData.avgDist < closestMatchDist) {
-      closestMatchDist = laterMatchData.avgDist;
+      this.loadingFailed = false;
+      this._options = options;
     }
-  }
-  // if there's a better match, rather that returning false automatically, try reducing leniency instead
-  // if leniency is already really high we can allow some similar strokes to pass
-  if (closestMatchDist < strokeMatchData.avgDist) {
-    // adjust leniency between 0.3 and 0.6 depending on how much of a better match the new match is
-    var leniencyAdjustment = 0.6 * (closestMatchDist + strokeMatchData.avgDist) / (2 * strokeMatchData.avgDist);
-    var newLeniency = (options.leniency || 1) * leniencyAdjustment;
-    var adjustedOptions = assign({}, options, { leniency: newLeniency });
-    var adjustedStrokeMatchData = getMatchData(points, character.strokes[strokeNum], adjustedOptions);
-    return adjustedStrokeMatchData.isMatch;
-  }
-  return true;
-};
 
-module.exports = strokeMatches;
+    _debouncedLoad(char, count) {
+      // these wrappers ignore all responses except the most recent.
+      const wrappedResolve = data => {
+        if (count === this._loadCounter) {
+          var _this$_resolve;
 
-/***/ }),
-/* 17 */
-/***/ (function(module, exports, __webpack_require__) {
+          (_this$_resolve = this._resolve) === null || _this$_resolve === void 0 ? void 0 : _this$_resolve.call(this, data);
+        }
+      };
 
-"use strict";
+      const wrappedReject = reason => {
+        if (count === this._loadCounter) {
+          var _this$_reject;
 
+          (_this$_reject = this._reject) === null || _this$_reject === void 0 ? void 0 : _this$_reject.call(this, reason);
+        }
+      };
 
-function UserStroke(id, startingPoint, startingExternalPoint) {
-  this.id = id;
-  this.points = [startingPoint];
-  this.externalPoints = [startingExternalPoint];
-}
+      const returnedData = this._options.charDataLoader(char, wrappedResolve, wrappedReject);
 
-UserStroke.prototype.appendPoint = function (point, externalPoint) {
-  this.points.push(point);
-  this.externalPoints.push(externalPoint);
-};
-
-module.exports = UserStroke;
-
-/***/ }),
-/* 18 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var Mutation = __webpack_require__(5);
-var characterActions = __webpack_require__(4);
-
-var _require = __webpack_require__(0),
-    objRepeat = _require.objRepeat;
-
-var startQuiz = function startQuiz(character, fadeDuration) {
-  return characterActions.hideCharacter('main', character, fadeDuration).concat([new Mutation('character.highlight', {
-    opacity: 1,
-    strokes: objRepeat({ opacity: 0 }, character.strokes.length)
-  }, { force: true }), new Mutation('character.main', {
-    opacity: 1,
-    strokes: objRepeat({ opacity: 0 }, character.strokes.length)
-  }, { force: true })]);
-};
-
-var startUserStroke = function startUserStroke(id, point) {
-  return [new Mutation('quiz.activeUserStrokeId', id, { force: true }), new Mutation('userStrokes.' + id, {
-    points: [point],
-    opacity: 1
-  }, { force: true })];
-};
-
-var updateUserStroke = function updateUserStroke(userStrokeId, points) {
-  return [new Mutation('userStrokes.' + userStrokeId + '.points', points, { force: true })];
-};
-
-var removeUserStroke = function removeUserStroke(userStrokeId, duration) {
-  return [new Mutation('userStrokes.' + userStrokeId + '.opacity', 0, { duration: duration }), new Mutation('userStrokes.' + userStrokeId, null, { force: true })];
-};
-
-var highlightCompleteChar = function highlightCompleteChar(character, color, duration) {
-  return [new Mutation('character.highlight.strokeColor', color)].concat(characterActions.hideCharacter('highlight', character)).concat(characterActions.showCharacter('highlight', character, duration / 2)).concat(characterActions.hideCharacter('highlight', character, duration / 2));
-};
-
-module.exports = {
-  highlightCompleteChar: highlightCompleteChar,
-  highlightStroke: characterActions.highlightStroke,
-  startQuiz: startQuiz,
-  startUserStroke: startUserStroke,
-  updateUserStroke: updateUserStroke,
-  removeUserStroke: removeUserStroke
-};
-
-/***/ }),
-/* 19 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var HanziWriterRenderer = __webpack_require__(20);
-var RenderTarget = __webpack_require__(24);
-
-module.exports = {
-  HanziWriterRenderer: HanziWriterRenderer,
-  createRenderTarget: RenderTarget.init
-};
-
-/***/ }),
-/* 20 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var CharacterRenderer = __webpack_require__(21);
-var UserStrokeRenderer = __webpack_require__(23);
-
-var _require = __webpack_require__(0),
-    assign = _require.assign;
-
-var svg = __webpack_require__(3);
-
-function HanziWriterRenderer(character, positioner) {
-  this._character = character;
-  this._positioner = positioner;
-  this._mainCharRenderer = new CharacterRenderer(character);
-  this._outlineCharRenderer = new CharacterRenderer(character);
-  this._highlightCharRenderer = new CharacterRenderer(character);
-  this._userStrokeRenderers = {};
-}
-
-HanziWriterRenderer.prototype.mount = function (target) {
-  var positionedTarget = target.createSubRenderTarget();
-  var group = positionedTarget.svg;
-  svg.attr(group, 'transform', '\n    translate(' + this._positioner.xOffset + ', ' + (this._positioner.height - this._positioner.yOffset) + ')\n    scale(' + this._positioner.scale + ', ' + -1 * this._positioner.scale + ')\n  ');
-  this._outlineCharRenderer.mount(positionedTarget);
-  this._mainCharRenderer.mount(positionedTarget);
-  this._highlightCharRenderer.mount(positionedTarget);
-  this._positionedTarget = positionedTarget;
-};
-
-HanziWriterRenderer.prototype.render = function (props) {
-  var _this = this;
-
-  this._outlineCharRenderer.render({
-    opacity: props.character.outline.opacity,
-    strokes: props.character.outline.strokes,
-    strokeColor: props.options.outlineColor
-  });
-  this._mainCharRenderer.render({
-    opacity: props.character.main.opacity,
-    strokes: props.character.main.strokes,
-    strokeColor: props.options.strokeColor,
-    radicalColor: props.options.radicalColor
-  });
-  this._highlightCharRenderer.render({
-    opacity: props.character.highlight.opacity,
-    strokes: props.character.highlight.strokes,
-    strokeColor: props.options.highlightColor
-  });
-
-  var userStrokes = props.userStrokes || {};
-  Object.keys(this._userStrokeRenderers).forEach(function (userStrokeId) {
-    if (!userStrokes[userStrokeId]) {
-      _this._userStrokeRenderers[userStrokeId].destroy();
-      delete _this._userStrokeRenderers[userStrokeId];
-    }
-  });
-
-  Object.keys(userStrokes).forEach(function (userStrokeId) {
-    if (!userStrokes[userStrokeId]) return;
-    var userStrokeProps = assign({
-      strokeWidth: props.options.drawingWidth,
-      strokeColor: props.options.drawingColor
-    }, userStrokes[userStrokeId]);
-    var strokeRenderer = _this._userStrokeRenderers[userStrokeId];
-    if (!strokeRenderer) {
-      strokeRenderer = new UserStrokeRenderer();
-      strokeRenderer.mount(_this._positionedTarget, userStrokeProps);
-      _this._userStrokeRenderers[userStrokeId] = strokeRenderer;
-    }
-    strokeRenderer.render(userStrokeProps);
-  });
-};
-
-HanziWriterRenderer.prototype.destroy = function () {
-  svg.removeElm(this._positionedTarget.svg);
-  this._positionedTarget.defs.innerHTML = '';
-};
-
-module.exports = HanziWriterRenderer;
-
-/***/ }),
-/* 21 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _require = __webpack_require__(0),
-    isMsBrowser = _require.isMsBrowser;
-
-var StrokeRenderer = __webpack_require__(22);
-
-function CharacterRenderer(character) {
-  this._oldProps = {};
-  this._strokeRenderers = character.strokes.map(function (stroke) {
-    return new StrokeRenderer(stroke);
-  });
-}
-
-CharacterRenderer.prototype.mount = function (target) {
-  var subTarget = target.createSubRenderTarget();
-  this._group = subTarget.svg;
-  this._strokeRenderers.forEach(function (strokeRenderer, i) {
-    strokeRenderer.mount(subTarget);
-  });
-};
-
-CharacterRenderer.prototype.render = function (props) {
-  if (props === this._oldProps) return;
-  if (props.opacity !== this._oldProps.opacity) {
-    this._group.style.opacity = props.opacity;
-    // MS browsers seem to have a bug where if SVG is set to display:none, it sometimes breaks.
-    // More info: https://github.com/chanind/hanzi-writer/issues/164
-    // this is just a perf improvement, so disable for MS browsers
-    if (!isMsBrowser) {
-      if (props.opacity === 0) {
-        this._group.style.display = 'none';
-      } else if (this._oldProps.opacity === 0) {
-        this._group.style.removeProperty('display');
+      if (returnedData) {
+        if ('then' in returnedData) {
+          returnedData.then(wrappedResolve).catch(wrappedReject);
+        } else {
+          wrappedResolve(returnedData);
+        }
       }
     }
-  }
-  var colorsChanged = !this._oldProps || props.strokeColor !== this._oldProps.strokeColor || props.radicalColor !== this._oldProps.radicalColor;
-  if (colorsChanged || props.strokes !== this._oldProps.strokes) {
-    for (var i = 0; i < this._strokeRenderers.length; i++) {
-      if (!colorsChanged && this._oldProps.strokes && props.strokes[i] === this._oldProps.strokes[i]) continue;
-      this._strokeRenderers[i].render({
-        strokeColor: props.strokeColor,
-        radicalColor: props.radicalColor,
-        opacity: props.strokes[i].opacity,
-        displayPortion: props.strokes[i].displayPortion
+
+    _setupLoadingPromise() {
+      return new Promise((resolve, reject) => {
+        this._resolve = resolve;
+        this._reject = reject;
+      }).then(data => {
+        var _this$_options$onLoad, _this$_options;
+
+        this._isLoading = false;
+        (_this$_options$onLoad = (_this$_options = this._options).onLoadCharDataSuccess) === null || _this$_options$onLoad === void 0 ? void 0 : _this$_options$onLoad.call(_this$_options, data);
+        return data;
+      }).catch(reason => {
+        this._isLoading = false;
+        this.loadingFailed = true; // If the user has provided an "onLoadCharDataError", call this function
+        // Otherwise, throw the promise
+
+        if (this._options.onLoadCharDataError) {
+          this._options.onLoadCharDataError(reason);
+
+          return;
+        } // If error callback wasn't provided, throw an error so the developer will be aware something went wrong
+
+
+        if (reason instanceof Error) {
+          throw reason;
+        }
+
+        const err = new Error(`Failed to load char data for ${this._loadingChar}`);
+        err.reason = reason;
+        throw err;
       });
     }
-  }
-  this._oldProps = props;
-};
 
-module.exports = CharacterRenderer;
+    loadCharData(char) {
+      this._loadingChar = char;
 
-/***/ }),
-/* 22 */
-/***/ (function(module, exports, __webpack_require__) {
+      const promise = this._setupLoadingPromise();
 
-"use strict";
+      this.loadingFailed = false;
+      this._isLoading = true;
+      this._loadCounter++;
 
+      this._debouncedLoad(char, this._loadCounter);
 
-var _require = __webpack_require__(0),
-    counter = _require.counter;
+      return promise;
+    }
 
-var svg = __webpack_require__(3);
-
-var _require2 = __webpack_require__(2),
-    extendStart = _require2.extendStart,
-    getPathString = _require2.getPathString;
-
-var StrokeRendererBase = __webpack_require__(6);
-
-var STROKE_WIDTH = 200;
-
-// this is a stroke composed of several stroke parts
-function StrokeRenderer(stroke) {
-  this._oldProps = {};
-  this._stroke = stroke;
-  this._pathLength = stroke.getLength() + STROKE_WIDTH / 2;
-}
-StrokeRenderer.prototype = Object.create(StrokeRendererBase.prototype);
-
-StrokeRenderer.prototype.mount = function (target) {
-  this._animationPath = svg.createElm('path');
-  this._clip = svg.createElm('clipPath');
-  this._strokePath = svg.createElm('path');
-  var maskId = 'mask-' + counter();
-  svg.attr(this._clip, 'id', maskId);
-
-  svg.attr(this._strokePath, 'd', this._stroke.path);
-  this._animationPath.style.opacity = 0;
-  svg.attr(this._animationPath, 'clip-path', svg.urlIdRef(maskId));
-
-  var extendedMaskPoints = extendStart(this._stroke.points, STROKE_WIDTH / 2);
-  svg.attr(this._animationPath, 'd', getPathString(extendedMaskPoints));
-  svg.attrs(this._animationPath, {
-    stroke: '#FFFFFF',
-    'stroke-width': STROKE_WIDTH,
-    fill: 'none',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'miter',
-    'stroke-dasharray': this._pathLength + ',' + this._pathLength
-  });
-
-  this._clip.appendChild(this._strokePath);
-  target.defs.appendChild(this._clip);
-  target.svg.appendChild(this._animationPath);
-  return this;
-};
-
-StrokeRenderer.prototype.render = function (props) {
-  if (props === this._oldProps) return;
-  if (props.displayPortion !== this._oldProps.displayPortion) {
-    this._animationPath.style.strokeDashoffset = this._getStrokeDashoffset(props.displayPortion);
   }
 
-  var color = this._getColor(props);
-  if (color !== this._getColor(this._oldProps)) {
-    var r = color.r,
-        g = color.g,
-        b = color.b,
-        a = color.a;
+  class HanziWriter {
+    constructor(element, options = {}) {
+      const {
+        HanziWriterRenderer,
+        createRenderTarget
+      } = options.renderer === 'canvas' ? canvasRenderer : svgRenderer;
+      const rendererOverride = options.rendererOverride || {};
+      this._renderer = {
+        HanziWriterRenderer: rendererOverride.HanziWriterRenderer || HanziWriterRenderer,
+        createRenderTarget: rendererOverride.createRenderTarget || createRenderTarget
+      }; // wechat miniprogram component needs direct access to the render target, so this is public
 
-    svg.attrs(this._animationPath, { stroke: 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')' });
-  }
+      this.target = this._renderer.createRenderTarget(element, options.width, options.height);
+      this._options = this._assignOptions(options);
+      this._loadingManager = new LoadingManager(this._options);
 
-  if (props.opacity !== this._oldProps.opacity) {
-    this._animationPath.style.opacity = props.opacity;
-  }
-  this._oldProps = props;
-};
-
-module.exports = StrokeRenderer;
-
-/***/ }),
-/* 23 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
+      this._setupListeners();
+    }
+    /** Main entry point */
 
 
-var svg = __webpack_require__(3);
+    static create(element, character, options) {
+      const writer = new HanziWriter(element, options);
+      writer.setCharacter(character);
+      return writer;
+    }
 
-var _require = __webpack_require__(2),
-    getPathString = _require.getPathString;
+    static loadCharacterData(character, options = {}) {
+      const loadingManager = (() => {
+        const {
+          _loadingManager,
+          _loadingOptions
+        } = HanziWriter;
 
-function UserStrokeRenderer() {
-  this._oldProps = {};
-}
+        if ((_loadingManager === null || _loadingManager === void 0 ? void 0 : _loadingManager._loadingChar) === character && _loadingOptions === options) {
+          return _loadingManager;
+        }
 
-UserStrokeRenderer.prototype.mount = function (target) {
-  this._path = svg.createElm('path');
-  target.svg.appendChild(this._path);
-};
+        return new LoadingManager({ ...defaultOptions,
+          ...options
+        });
+      })();
 
-UserStrokeRenderer.prototype.render = function (props) {
-  if (props === this._oldProps) return;
-  if (props.strokeColor !== this._oldProps.strokeColor || props.strokeWidth !== this._oldProps.strokeWidth) {
-    var _props$strokeColor = props.strokeColor,
-        r = _props$strokeColor.r,
-        g = _props$strokeColor.g,
-        b = _props$strokeColor.b,
-        a = _props$strokeColor.a;
+      HanziWriter._loadingManager = loadingManager;
+      HanziWriter._loadingOptions = options;
+      return loadingManager.loadCharData(character);
+    }
 
-    svg.attrs(this._path, {
-      fill: 'none',
-      stroke: 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')',
-      'stroke-width': props.strokeWidth,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round'
-    });
-  }
-  if (props.opacity !== this._oldProps.opacity) {
-    svg.attr(this._path, 'opacity', props.opacity);
-  }
-  if (props.points !== this._oldProps.points) {
-    svg.attr(this._path, 'd', getPathString(props.points));
-  }
-  this._oldProps = props;
-};
+    static getScalingTransform(width, height, padding = 0) {
+      const positioner = new Positioner({
+        width,
+        height,
+        padding
+      });
+      return {
+        x: positioner.xOffset,
+        y: positioner.yOffset,
+        scale: positioner.scale,
+        transform: trim(`
+        translate(${positioner.xOffset}, ${positioner.height - positioner.yOffset})
+        scale(${positioner.scale}, ${-1 * positioner.scale})
+      `).replace(/\s+/g, ' ')
+      };
+    }
 
-UserStrokeRenderer.prototype.destroy = function () {
-  svg.removeElm(this._path);
-};
+    showCharacter(options = {}) {
+      this._options.showCharacter = true;
+      return this._withData(() => {
+        var _this$_renderState;
 
-module.exports = UserStrokeRenderer;
+        return (_this$_renderState = this._renderState) === null || _this$_renderState === void 0 ? void 0 : _this$_renderState.run(showCharacter('main', this._character, typeof options.duration === 'number' ? options.duration : this._options.strokeFadeDuration)).then(res => {
+          var _options$onComplete;
 
-/***/ }),
-/* 24 */
-/***/ (function(module, exports, __webpack_require__) {
+          (_options$onComplete = options.onComplete) === null || _options$onComplete === void 0 ? void 0 : _options$onComplete.call(options, res);
+          return res;
+        });
+      });
+    }
 
-"use strict";
-/* WEBPACK VAR INJECTION */(function(global) {
+    hideCharacter(options = {}) {
+      this._options.showCharacter = false;
+      return this._withData(() => {
+        var _this$_renderState2;
 
-var _require = __webpack_require__(3),
-    createElm = _require.createElm,
-    attrs = _require.attrs;
+        return (_this$_renderState2 = this._renderState) === null || _this$_renderState2 === void 0 ? void 0 : _this$_renderState2.run(hideCharacter('main', this._character, typeof options.duration === 'number' ? options.duration : this._options.strokeFadeDuration)).then(res => {
+          var _options$onComplete2;
 
-var RenderTargetBase = __webpack_require__(7);
+          (_options$onComplete2 = options.onComplete) === null || _options$onComplete2 === void 0 ? void 0 : _options$onComplete2.call(options, res);
+          return res;
+        });
+      });
+    }
 
-function RenderTarget(svg, defs) {
-  this.svg = svg;
-  this.defs = defs;
-  this.node = svg;
+    animateCharacter(options = {}) {
+      this.cancelQuiz();
+      return this._withData(() => {
+        var _this$_renderState3;
 
-  if (this.node.createSVGPoint) {
-    this._pt = this.node.createSVGPoint();
-  }
-}
-RenderTarget.prototype = Object.create(RenderTargetBase.prototype);
+        return (_this$_renderState3 = this._renderState) === null || _this$_renderState3 === void 0 ? void 0 : _this$_renderState3.run(animateCharacter('main', this._character, this._options.strokeFadeDuration, this._options.strokeAnimationSpeed, this._options.delayBetweenStrokes)).then(res => {
+          var _options$onComplete3;
 
-RenderTarget.prototype.createSubRenderTarget = function () {
-  var group = createElm('g');
-  this.svg.appendChild(group);
-  return new RenderTarget(group, this.defs);
-};
+          (_options$onComplete3 = options.onComplete) === null || _options$onComplete3 === void 0 ? void 0 : _options$onComplete3.call(options, res);
+          return res;
+        });
+      });
+    }
 
-RenderTarget.prototype._getMousePoint = function (evt) {
-  if (this._pt) {
-    this._pt.x = evt.clientX;
-    this._pt.y = evt.clientY;
-    var localPt = this._pt.matrixTransform(this.node.getScreenCTM().inverse());
-    return { x: localPt.x, y: localPt.y };
-  }
-  return RenderTargetBase.prototype._getMousePoint.call(this, evt);
-};
+    animateStroke(strokeNum, options = {}) {
+      this.cancelQuiz();
+      return this._withData(() => {
+        var _this$_renderState4;
 
-RenderTarget.prototype._getTouchPoint = function (evt) {
-  if (this._pt) {
-    this._pt.x = evt.touches[0].clientX;
-    this._pt.y = evt.touches[0].clientY;
-    var localPt = this._pt.matrixTransform(this.node.getScreenCTM().inverse());
-    return { x: localPt.x, y: localPt.y };
-  }
-  return RenderTargetBase.prototype._getTouchPoint.call(this, evt);
-};
+        return (_this$_renderState4 = this._renderState) === null || _this$_renderState4 === void 0 ? void 0 : _this$_renderState4.run(animateSingleStroke('main', this._character, fixIndex(strokeNum, this._character.strokes.length), this._options.strokeAnimationSpeed)).then(res => {
+          var _options$onComplete4;
 
-RenderTarget.init = function (elmOrId) {
-  var width = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '100%';
-  var height = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : '100%';
+          (_options$onComplete4 = options.onComplete) === null || _options$onComplete4 === void 0 ? void 0 : _options$onComplete4.call(options, res);
+          return res;
+        });
+      });
+    }
 
-  var svg = void 0;
-  var elm = elmOrId;
-  if (typeof elmOrId === 'string') {
-    elm = global.document.getElementById(elmOrId);
-  }
-  if (!elm) {
-    throw new Error('HanziWriter target element not found: ' + elmOrId);
-  }
-  var nodeType = elm.nodeName.toUpperCase();
-  if (nodeType === 'SVG' || nodeType === 'G') {
-    svg = elm;
-  } else {
-    svg = createElm('svg');
-    elm.appendChild(svg);
-  }
-  attrs(svg, { width: width, height: height });
-  var defs = createElm('defs');
-  svg.appendChild(defs);
-  return new RenderTarget(svg, defs);
-};
+    highlightStroke(strokeNum, options = {}) {
+      const promise = () => {
+        if (!this._character || !this._renderState) {
+          return;
+        }
 
-module.exports = RenderTarget;
-/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(1)))
+        return this._renderState.run(highlightStroke(selectIndex(this._character.strokes, strokeNum), colorStringToVals(this._options.highlightColor), this._options.strokeHighlightSpeed)).then(res => {
+          var _options$onComplete5;
 
-/***/ }),
-/* 25 */
-/***/ (function(module, exports, __webpack_require__) {
+          (_options$onComplete5 = options.onComplete) === null || _options$onComplete5 === void 0 ? void 0 : _options$onComplete5.call(options, res);
+          return res;
+        });
+      };
 
-"use strict";
+      return this._withData(promise);
+    }
+
+    async loopCharacterAnimation() {
+      this.cancelQuiz();
+      return this._withData(() => this._renderState.run(animateCharacterLoop('main', this._character, this._options.strokeFadeDuration, this._options.strokeAnimationSpeed, this._options.delayBetweenStrokes, this._options.delayBetweenLoops), {
+        loop: true
+      }));
+    }
+
+    pauseAnimation() {
+      return this._withData(() => {
+        var _this$_renderState5;
+
+        return (_this$_renderState5 = this._renderState) === null || _this$_renderState5 === void 0 ? void 0 : _this$_renderState5.pauseAll();
+      });
+    }
+
+    resumeAnimation() {
+      return this._withData(() => {
+        var _this$_renderState6;
+
+        return (_this$_renderState6 = this._renderState) === null || _this$_renderState6 === void 0 ? void 0 : _this$_renderState6.resumeAll();
+      });
+    }
+
+    showOutline(options = {}) {
+      this._options.showOutline = true;
+      return this._withData(() => {
+        var _this$_renderState7;
+
+        return (_this$_renderState7 = this._renderState) === null || _this$_renderState7 === void 0 ? void 0 : _this$_renderState7.run(showCharacter('outline', this._character, typeof options.duration === 'number' ? options.duration : this._options.strokeFadeDuration)).then(res => {
+          var _options$onComplete6;
+
+          (_options$onComplete6 = options.onComplete) === null || _options$onComplete6 === void 0 ? void 0 : _options$onComplete6.call(options, res);
+          return res;
+        });
+      });
+    }
+
+    hideOutline(options = {}) {
+      this._options.showOutline = false;
+      return this._withData(() => {
+        var _this$_renderState8;
+
+        return (_this$_renderState8 = this._renderState) === null || _this$_renderState8 === void 0 ? void 0 : _this$_renderState8.run(hideCharacter('outline', this._character, typeof options.duration === 'number' ? options.duration : this._options.strokeFadeDuration)).then(res => {
+          var _options$onComplete7;
+
+          (_options$onComplete7 = options.onComplete) === null || _options$onComplete7 === void 0 ? void 0 : _options$onComplete7.call(options, res);
+          return res;
+        });
+      });
+    }
+    /** Updates the size of the writer instance without resetting render state */
 
 
-var HanziWriterRenderer = __webpack_require__(26);
-var RenderTarget = __webpack_require__(30);
+    updateDimensions({
+      width,
+      height,
+      padding
+    }) {
+      if (width !== undefined) this._options.width = width;
+      if (height !== undefined) this._options.height = height;
+      if (padding !== undefined) this._options.padding = padding;
+      this.target.updateDimensions(this._options.width, this._options.height); // if there's already a character drawn, destroy and recreate the renderer in the same state
 
-module.exports = {
-  HanziWriterRenderer: HanziWriterRenderer,
-  createRenderTarget: RenderTarget.init
-};
+      if (this._character && this._renderState && this._hanziWriterRenderer && this._positioner) {
+        this._hanziWriterRenderer.destroy();
 
-/***/ }),
-/* 26 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
+        const hanziWriterRenderer = this._initAndMountHanziWriterRenderer(this._character); // TODO: this should probably implement EventEmitter instead of manually tracking updates like this
 
 
-var CharacterRenderer = __webpack_require__(27);
-var renderUserStroke = __webpack_require__(29);
+        this._renderState.overwriteOnStateChange(nextState => hanziWriterRenderer.render(nextState));
 
-var _require = __webpack_require__(0),
-    assign = _require.assign;
+        hanziWriterRenderer.render(this._renderState.state); // update the current quiz as well, if one is active
 
-function HanziWriterRenderer(character, positioner) {
-  this._character = character;
-  this._positioner = positioner;
-  this._mainCharRenderer = new CharacterRenderer(character);
-  this._outlineCharRenderer = new CharacterRenderer(character);
-  this._highlightCharRenderer = new CharacterRenderer(character);
-}
-
-HanziWriterRenderer.prototype.mount = function (target) {
-  this._target = target;
-};
-
-HanziWriterRenderer.prototype._animationFrame = function (func) {
-  var ctx = this._target.getContext();
-  ctx.clearRect(0, 0, this._positioner.width, this._positioner.height);
-
-  ctx.save();
-  ctx.translate(this._positioner.xOffset, this._positioner.height - this._positioner.yOffset);
-  ctx.transform(1, 0, 0, -1, 0, 0);
-  ctx.scale(this._positioner.scale, this._positioner.scale);
-  func(ctx);
-  ctx.restore();
-  if (ctx.draw) ctx.draw();
-};
-
-HanziWriterRenderer.prototype.render = function (props) {
-  var _this = this;
-
-  this._animationFrame(function (ctx) {
-    _this._outlineCharRenderer.render(ctx, {
-      opacity: props.character.outline.opacity,
-      strokes: props.character.outline.strokes,
-      strokeColor: props.options.outlineColor
-    });
-    _this._mainCharRenderer.render(ctx, {
-      opacity: props.character.main.opacity,
-      strokes: props.character.main.strokes,
-      strokeColor: props.options.strokeColor,
-      radicalColor: props.options.radicalColor
-    });
-    _this._highlightCharRenderer.render(ctx, {
-      opacity: props.character.highlight.opacity,
-      strokes: props.character.highlight.strokes,
-      strokeColor: props.options.highlightColor
-    });
-
-    var userStrokes = props.userStrokes || {};
-    Object.keys(userStrokes).forEach(function (userStrokeId) {
-      if (userStrokes[userStrokeId]) {
-        var userStrokeProps = assign({
-          strokeWidth: props.options.drawingWidth,
-          strokeColor: props.options.drawingColor
-        }, userStrokes[userStrokeId]);
-        renderUserStroke(ctx, userStrokeProps);
+        if (this._quiz) {
+          this._quiz.setPositioner(this._positioner);
+        }
       }
-    });
-  });
-};
-
-HanziWriterRenderer.prototype.destroy = function () {};
-
-module.exports = HanziWriterRenderer;
-
-/***/ }),
-/* 27 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var StrokeRenderer = __webpack_require__(28);
-
-function CharacterRenderer(character) {
-  this._strokeRenderers = character.strokes.map(function (stroke) {
-    return new StrokeRenderer(stroke);
-  });
-}
-
-CharacterRenderer.prototype.render = function (ctx, props) {
-  if (props.opacity < 0.05) return;
-  for (var i = 0; i < this._strokeRenderers.length; i++) {
-    this._strokeRenderers[i].render(ctx, {
-      strokeColor: props.strokeColor,
-      radicalColor: props.radicalColor,
-      opacity: props.strokes[i].opacity * props.opacity,
-      displayPortion: props.strokes[i].displayPortion
-    });
-  }
-};
-
-module.exports = CharacterRenderer;
-
-/***/ }),
-/* 28 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(global) {
-
-var _require = __webpack_require__(2),
-    extendStart = _require.extendStart;
-
-var _require2 = __webpack_require__(8),
-    drawPath = _require2.drawPath,
-    pathStringToCanvas = _require2.pathStringToCanvas;
-
-var StrokeRendererBase = __webpack_require__(6);
-
-var STROKE_WIDTH = 200;
-
-// this is a stroke composed of several stroke parts
-function StrokeRenderer(stroke) {
-  var usePath2D = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : true;
-
-  this._stroke = stroke;
-  this._pathLength = stroke.getLength() + STROKE_WIDTH / 2;
-  if (usePath2D && global.Path2D) {
-    this._path2D = new global.Path2D(this._stroke.path);
-  } else {
-    this._pathCmd = pathStringToCanvas(this._stroke.path);
-  }
-  this._extendedMaskPoints = extendStart(this._stroke.points, STROKE_WIDTH / 2);
-}
-StrokeRenderer.prototype = Object.create(StrokeRendererBase.prototype);
-
-StrokeRenderer.prototype.render = function (ctx, props) {
-  if (props.opacity < 0.05) return;
-
-  ctx.save();
-  if (this._path2D) {
-    ctx.clip(this._path2D);
-  } else {
-    this._pathCmd(ctx);
-    // wechat bugs out if the clip path isn't stroked or filled
-    ctx.globalAlpha = 0;
-    ctx.stroke();
-    ctx.clip();
-  }
-
-  var _getColor = this._getColor(props),
-      r = _getColor.r,
-      g = _getColor.g,
-      b = _getColor.b,
-      a = _getColor.a;
-
-  var color = a === 1 ? 'rgb(' + r + ',' + g + ',' + b + ')' : 'rgb(' + r + ',' + g + ',' + b + ',' + a + ')';
-  var dashOffset = this._getStrokeDashoffset(props.displayPortion);
-  ctx.globalAlpha = props.opacity;
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = STROKE_WIDTH;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  // wechat sets dashOffset as a second param here. Should be harmless for browsers to add here too
-  ctx.setLineDash([this._pathLength, this._pathLength], dashOffset);
-  ctx.lineDashOffset = dashOffset;
-  drawPath(ctx, this._extendedMaskPoints);
-
-  ctx.restore();
-};
-
-module.exports = StrokeRenderer;
-/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(1)))
-
-/***/ }),
-/* 29 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _require = __webpack_require__(8),
-    drawPath = _require.drawPath;
-
-module.exports = function (ctx, props) {
-  if (props.opacity < 0.05) return;
-  var _props$strokeColor = props.strokeColor,
-      r = _props$strokeColor.r,
-      g = _props$strokeColor.g,
-      b = _props$strokeColor.b,
-      a = _props$strokeColor.a;
-
-
-  ctx.save();
-  ctx.globalAlpha = props.opacity;
-  ctx.lineWidth = props.strokeWidth;
-  ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  drawPath(ctx, props.points);
-  ctx.restore();
-};
-
-/***/ }),
-/* 30 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(global) {
-
-var RenderTargetBase = __webpack_require__(7);
-
-function RenderTarget(canvas) {
-  this.node = canvas;
-}
-RenderTarget.prototype = Object.create(RenderTargetBase.prototype);
-
-RenderTarget.prototype.getContext = function () {
-  return this.node.getContext('2d');
-};
-
-RenderTarget.init = function (elmOrId) {
-  var width = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '100%';
-  var height = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : '100%';
-
-  var canvas = void 0;
-  var elm = elmOrId;
-  if (typeof elmOrId === 'string') {
-    elm = global.document.getElementById(elmOrId);
-  }
-  if (!elm) {
-    throw new Error('HanziWriter target element not found: ' + elmOrId);
-  }
-  var nodeType = elm.nodeName.toUpperCase();
-  if (nodeType === 'CANVAS') {
-    canvas = elm;
-  } else {
-    canvas = global.document.createElement('canvas');
-    elm.appendChild(canvas);
-  }
-  canvas.setAttribute('width', width);
-  canvas.setAttribute('height', height);
-  return new RenderTarget(canvas);
-};
-
-module.exports = RenderTarget;
-/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(1)))
-
-/***/ }),
-/* 31 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(global) {
-
-var VERSION = '2.0';
-var getCharDataUrl = function getCharDataUrl(char) {
-  return 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@' + VERSION + '/' + char + '.json';
-};
-
-module.exports = function (char, onLoad, onError) {
-  // load char data from hanziwriter cdn (currently hosted on jsdelivr)
-  var xhr = new global.XMLHttpRequest();
-  if (xhr.overrideMimeType) {
-    // IE 9 and 10 don't seem to support this...
-    xhr.overrideMimeType('application/json');
-  }
-  xhr.open('GET', getCharDataUrl(char), true);
-  xhr.onerror = function (event) {
-    onError(xhr, event);
-  };
-  xhr.onreadystatechange = function () {
-    // TODO: error handling
-    if (xhr.readyState !== 4) return;
-
-    if (xhr.status === 200) {
-      onLoad(JSON.parse(xhr.responseText));
-    } else if (xhr.status !== 0 && onError) {
-      onError(xhr);
     }
-  };
-  xhr.send(null);
-};
-/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(1)))
 
-/***/ }),
-/* 32 */
-/***/ (function(module, exports, __webpack_require__) {
+    updateColor(colorName, colorVal, options = {}) {
+      var _options$duration;
 
-"use strict";
+      let mutations = [];
 
+      const fixedColorVal = (() => {
+        // If we're removing radical color, tween it to the stroke color
+        if (colorName === 'radicalColor' && !colorVal) {
+          return this._options.strokeColor;
+        }
 
-var _require = __webpack_require__(0),
-    callIfExists = _require.callIfExists;
+        return colorVal;
+      })();
 
-function LoadingManager(options) {
-  this._loadCounter = 0;
-  this._options = options;
-  this._isLoading = false;
+      const mappedColor = colorStringToVals(fixedColorVal);
+      this._options[colorName] = colorVal;
+      const duration = (_options$duration = options.duration) !== null && _options$duration !== void 0 ? _options$duration : this._options.strokeFadeDuration;
+      mutations = mutations.concat(updateColor(colorName, mappedColor, duration)); // make sure to set radicalColor back to null after the transition finishes if val == null
 
-  // use this to attribute to determine if there was a problem with loading
-  this.loadingFailed = false;
-}
+      if (colorName === 'radicalColor' && !colorVal) {
+        mutations = mutations.concat(updateColor(colorName, null, 0));
+      }
 
-LoadingManager.prototype._debouncedLoad = function (char, count) {
-  var _this = this;
+      return this._withData(() => {
+        var _this$_renderState9;
 
-  // these wrappers ignore all responses except the most recent.
-  var wrappedResolve = function wrappedResolve(data) {
-    if (count === _this._loadCounter) _this._resolve(data);
-  };
-  var wrappedReject = function wrappedReject(reason) {
-    if (count === _this._loadCounter) _this._reject(reason);
-  };
+        return (_this$_renderState9 = this._renderState) === null || _this$_renderState9 === void 0 ? void 0 : _this$_renderState9.run(mutations).then(res => {
+          var _options$onComplete8;
 
-  var returnedData = this._options.charDataLoader(char, wrappedResolve, wrappedReject);
-  if (returnedData) wrappedResolve(returnedData);
-};
-
-LoadingManager.prototype._setupLoadingPromise = function () {
-  var _this2 = this;
-
-  return new Promise(function (resolve, reject) {
-    _this2._resolve = resolve;
-    _this2._reject = reject;
-  }).then(function (data) {
-    _this2._isLoading = false;
-    callIfExists(_this2._options.onLoadCharDataSuccess, data);
-    return data;
-  }, function (reason) {
-    _this2._isLoading = false;
-    _this2.loadingFailed = true;
-    callIfExists(_this2._options.onLoadCharDataError, reason);
-    // If error callback wasn't provided, throw an error so the developer will be aware something went wrong
-    if (!_this2._options.onLoadCharDataError) {
-      if (reason instanceof Error) throw reason;
-      var err = new Error('Failed to load char data for ' + _this2._loadingChar);
-      err.reason = reason;
-      throw err;
+          (_options$onComplete8 = options.onComplete) === null || _options$onComplete8 === void 0 ? void 0 : _options$onComplete8.call(options, res);
+          return res;
+        });
+      });
     }
-  });
-};
 
-LoadingManager.prototype.loadCharData = function (char) {
-  this._loadingChar = char;
-  var promise = this._setupLoadingPromise();
-  this.loadingFailed = false;
-  this._isLoading = true;
-  this._loadCounter++;
-  this._debouncedLoad(char, this._loadCounter);
-  return promise;
-};
+    quiz(quizOptions = {}) {
+      return this._withData(async () => {
+        if (this._character && this._renderState && this._positioner) {
+          this.cancelQuiz();
+          this._quiz = new Quiz(this._character, this._renderState, this._positioner);
+          this._options = { ...this._options,
+            ...quizOptions
+          };
 
-module.exports = LoadingManager;
+          this._quiz.startQuiz(this._options);
+        }
+      });
+    }
 
-/***/ })
-/******/ ]);
-});
+    skipQuizStroke() {
+      if (this._quiz) {
+        this._quiz.nextStroke();
+      }
+    }
+
+    cancelQuiz() {
+      if (this._quiz) {
+        this._quiz.cancel();
+
+        this._quiz = undefined;
+      }
+    }
+
+    setCharacter(char) {
+      this.cancelQuiz();
+      this._char = char;
+
+      if (this._hanziWriterRenderer) {
+        this._hanziWriterRenderer.destroy();
+      }
+
+      if (this._renderState) {
+        this._renderState.cancelAll();
+      }
+
+      this._hanziWriterRenderer = null;
+      this._withDataPromise = this._loadingManager.loadCharData(char).then(pathStrings => {
+        // if "pathStrings" isn't set, ".catch()"" was probably called and loading likely failed
+        if (!pathStrings || this._loadingManager.loadingFailed) {
+          return;
+        }
+
+        this._character = parseCharData(char, pathStrings);
+        this._renderState = new RenderState(this._character, this._options, nextState => hanziWriterRenderer.render(nextState));
+
+        const hanziWriterRenderer = this._initAndMountHanziWriterRenderer(this._character);
+
+        hanziWriterRenderer.render(this._renderState.state);
+      });
+      return this._withDataPromise;
+    }
+
+    _initAndMountHanziWriterRenderer(character) {
+      const {
+        width,
+        height,
+        padding
+      } = this._options;
+      this._positioner = new Positioner({
+        width,
+        height,
+        padding
+      });
+      const hanziWriterRenderer = new this._renderer.HanziWriterRenderer(character, this._positioner);
+      hanziWriterRenderer.mount(this.target);
+      this._hanziWriterRenderer = hanziWriterRenderer;
+      return hanziWriterRenderer;
+    }
+
+    async getCharacterData() {
+      if (!this._char) {
+        throw new Error('setCharacter() must be called before calling getCharacterData()');
+      }
+
+      const character = await this._withData(() => this._character);
+      return character;
+    }
+
+    _assignOptions(options) {
+      const mergedOptions = { ...defaultOptions,
+        ...options
+      }; // backfill strokeAnimationSpeed if deprecated strokeAnimationDuration is provided instead
+
+      if (options.strokeAnimationDuration && !options.strokeAnimationSpeed) {
+        mergedOptions.strokeAnimationSpeed = 500 / options.strokeAnimationDuration;
+      }
+
+      if (options.strokeHighlightDuration && !options.strokeHighlightSpeed) {
+        mergedOptions.strokeHighlightSpeed = 500 / mergedOptions.strokeHighlightDuration;
+      }
+
+      if (!options.highlightCompleteColor) {
+        mergedOptions.highlightCompleteColor = mergedOptions.highlightColor;
+      }
+
+      return this._fillWidthAndHeight(mergedOptions);
+    }
+    /** returns a new options object with width and height filled in if missing */
+
+
+    _fillWidthAndHeight(options) {
+      const filledOpts = { ...options
+      };
+
+      if (filledOpts.width && !filledOpts.height) {
+        filledOpts.height = filledOpts.width;
+      } else if (filledOpts.height && !filledOpts.width) {
+        filledOpts.width = filledOpts.height;
+      } else if (!filledOpts.width && !filledOpts.height) {
+        const {
+          width,
+          height
+        } = this.target.getBoundingClientRect();
+        const minDim = Math.min(width, height);
+        filledOpts.width = minDim;
+        filledOpts.height = minDim;
+      }
+
+      return filledOpts;
+    }
+
+    _withData(func) {
+      // if this._loadingManager.loadingFailed, then loading failed before this method was called
+      if (this._loadingManager.loadingFailed) {
+        throw Error('Failed to load character data. Call setCharacter and try again.');
+      }
+
+      if (this._withDataPromise) {
+        return this._withDataPromise.then(() => {
+          if (!this._loadingManager.loadingFailed) {
+            return func();
+          }
+        });
+      }
+
+      return Promise.resolve().then(func);
+    }
+
+    _setupListeners() {
+      this.target.addPointerStartListener(evt => {
+        if (this._quiz) {
+          evt.preventDefault();
+
+          this._quiz.startUserStroke(evt.getPoint());
+        }
+      });
+      this.target.addPointerMoveListener(evt => {
+        if (this._quiz) {
+          evt.preventDefault();
+
+          this._quiz.continueUserStroke(evt.getPoint());
+        }
+      });
+      this.target.addPointerEndListener(() => {
+        var _this$_quiz;
+
+        (_this$_quiz = this._quiz) === null || _this$_quiz === void 0 ? void 0 : _this$_quiz.endUserStroke();
+      });
+    }
+
+  }
+  /** Singleton instance of LoadingManager. Only set in `loadCharacterData` */
+
+  HanziWriter._loadingManager = null;
+  /** Singleton loading options. Only set in `loadCharacterData` */
+
+  HanziWriter._loadingOptions = null;
+
+  return HanziWriter;
+
+}());

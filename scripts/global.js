@@ -198,6 +198,18 @@ function fncPlayTrack(strTrack, event)
 }
 
 /*--------------------------------------------------------------------------*/
+/* Images                                                                   */
+/*--------------------------------------------------------------------------*/
+
+function getFullScreen(objElement)
+{
+  if (objElement.requestFullscreen)
+  {
+    objElement.requestFullscreen();
+  }
+}
+
+/*--------------------------------------------------------------------------*/
 
 var strHanziSoundsDir = '../../zh-resources/sounds/';
 var strSoundType = 'opus';
@@ -222,18 +234,6 @@ document.addEventListener('click', function (e)
   e.preventDefault();
   fncPlayHanzi(objLink.dataset.hanziSound);
 });
-
-/*--------------------------------------------------------------------------*/
-/* Images                                                                   */
-/*--------------------------------------------------------------------------*/
-
-function getFullScreen(objElement)
-{
-  if (objElement.requestFullscreen)
-  {
-    objElement.requestFullscreen();
-  }
-}
 
 /*--------------------------------------------------------------------------*/
 /* Hanzi SVG                                                                */
@@ -300,6 +300,54 @@ function fncGetColors()
 
 /*--------------------------------------------------------------------------*/
 
+async function fncLoadHanziData(strHanzi)
+{
+  const objResponse = await fetch('../../zh-resources/files/' + encodeURIComponent(strHanzi) + '.json.gz');
+  if (!objResponse.ok) throw new Error('HTTP ' + objResponse.status);
+
+  const objStream = objResponse.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(objStream).json();
+}
+
+/*--------------------------------------------------------------------------*/
+/*--------------------------------------------------------------------------*/
+/*--------------------------------------------------------------------------*/
+
+//  Medians
+
+/*
+function fncDrawMedians(arrMedians)
+{
+  const objSvg = document.getElementById('idGridTarget');
+  if (!objSvg || !Array.isArray(arrMedians)) return;
+
+  const objOld = document.getElementById('idMedians');
+  if (objOld) objOld.remove();
+
+  const strNS = 'http://www.w3.org/2000/svg';
+  const objGroup = document.createElementNS(strNS, 'g');
+  objGroup.setAttribute('id', 'idMedians');
+  objGroup.setAttribute('transform', HanziWriter.getScalingTransform(280, 280, 0).transform);
+
+  arrMedians.forEach(function (arrPoints)
+  {
+    const objLine = document.createElementNS(strNS, 'polyline');
+    objLine.setAttribute('class', 'clMedian');
+    objLine.setAttribute('points', arrPoints.map(function (arrPoint)
+    {
+      return arrPoint[0] + ',' + arrPoint[1];
+    }).join(' '));
+    objGroup.appendChild(objLine);
+  });
+
+  objSvg.appendChild(objGroup);
+}
+*/
+
+/*--------------------------------------------------------------------------*/
+/*--------------------------------------------------------------------------*/
+/*--------------------------------------------------------------------------*/
+
 async function fncProcessHanzi()
 {
   const strHanzi = fncGetHanzi();
@@ -308,11 +356,11 @@ async function fncProcessHanzi()
   const objElement = document.getElementById('idHanzi');
   if (!objElement) return;
 
-  //  objElement.textContent = strHanzi;
-
   const objColors = fncGetColors();
 
-  fncSetLink('idHanziBKRS', 'https://bkrs.info/slovo.php?ch=' + encodeURIComponent(strHanzi), '🔗');
+  fncSetLink('idZiDict', 'https://bkrs.info/slovo.php?ch=' + encodeURIComponent(strHanzi), '＊');
+
+  const objDataPromise = fncLoadHanziData(strHanzi);
 
   var objStrokes = HanziWriter.create('idGridTarget', strHanzi,
   {
@@ -332,11 +380,10 @@ async function fncProcessHanzi()
     //    radicalColor:         '#000000',
     //    outlineColor:         '#eeeeee',
 
-    charDataLoader: function(char, onComplete) {
-      $.getJSON('../../zh-resources/strokes/' + strHanzi + '.json', function(charData) {
-        onComplete(charData);
-      });
+    charDataLoader: function(char, onComplete, onError) {
+      objDataPromise.then(onComplete, onError);
     }
+
   });
 
   document.getElementById('idHanziPlay').addEventListener('click', function()
@@ -351,36 +398,89 @@ async function fncProcessHanzi()
 
   try
   {
-    const objResponse = await fetch('../../zh-resources/infos/' + encodeURIComponent(strHanzi) + '.json');
-    if (!objResponse.ok) throw new Error('HTTP ' + objResponse.status);
+    const objData = await objDataPromise;
 
-    const objData = await objResponse.json();
+    fncSetText('idDecomposition', objData.decomposition);
+    fncSetText('idSpaceDot01', '·');
+    fncSetText('idRadical', objData.radical);
 
-    const objCharacter = document.getElementById('idHanziCharacter');
-
-    if (objCharacter && objData.tone !== undefined && objData.tone !== null)
+    if (objData.zi_type == 'T')
     {
-      const objSpan = document.createElement('span');
-      objSpan.className   = 'clTone' + objData.tone;
-      objSpan.textContent = strHanzi;
-
-      objCharacter.textContent = '';
-      objCharacter.appendChild(objSpan);
+      fncSetText('idZiType', '▸');
+    }
+    else if  (objData.zi_type == 'S')
+    {
+      fncSetText('idZiType', '◂');
     }
 
-    //    fncSetText('idHanziCharacter',          objData.character);
-    fncSetText('idHanziDefinition',         objData.definition);
-    fncSetText('idHanziTone',               objData.tone);
-    fncSetText('idHanziPinyin',             objData.pinyin && objData.pinyin[0]);
-    fncSetText('idHanziRadical',            objData.radical);
-    fncSetText('idHanziDecomposition',      objData.decomposition);
-    fncSetText('idHanziEtymologyType',      objData.etymology && objData.etymology.type);
-    fncSetText('idHanziEtymologySemantic',  objData.etymology && objData.etymology.semantic);
-    fncSetText('idHanziEtymologyPhonetic',  objData.etymology && objData.etymology.phonetic);
-    fncSetText('idHanziEtymologyHint',      objData.etymology && objData.etymology.hint);
-    fncSetText('idHanziOrder',              objData.order);
+    objSpan = document.createElement('span');
+    objSpan.className = 'clTone' + objData.tone;
+    objZi = document.getElementById('idZi');
+    objSpan.textContent = objData.zi;
+    objZi.textContent = '';
+    objZi.appendChild(objSpan);
 
-    const strPinyin = objData.pinyin && objData.pinyin[0];
+    objSpan = document.createElement('span');
+    objSpan.className = 'clTone' + objData.tone;
+    objZiAlternative = document.getElementById('idZiAlternative');
+    objSpan.textContent = objData.zi_alternative;
+    objZiAlternative.textContent = '';
+    objZiAlternative.appendChild(objSpan);
+
+    if (objData.zi_variant != null && objData.zi_variant !== "")
+    {
+      fncSetText('idSpaceDot02', '·');
+      objSpan = document.createElement('span');
+      objSpan.className = 'clTone' + objData.tone;
+      objZiVariant = document.getElementById('idZiVariant');
+      objSpan.textContent = objData.zi_variant;
+      objZiVariant.textContent = '';
+      objZiVariant.appendChild(objSpan);
+    }
+    else
+    {
+      document.getElementById('idSpaceDot02').style.display = 'none';
+    }
+
+    fncSetText('idPinyin', objData.pinyin);
+
+    fncSetText('idTranslationEn',     objData.translation_en);
+    fncSetText('idTranslationRu',     objData.translation_ru);
+
+//    fncSetText('idEtymologyHintRu',   objData.etymology_hint_ru);
+
+    if (objData.etymology_hint_en != null && objData.etymology_hint_en !== "")
+    {
+      fncSetText('idEtymologyHintEn',     objData.etymology_hint_en);
+    }
+    else
+    {
+      document.getElementById('idEtymologyHintEn').style.display = 'none';
+    }
+
+    if (objData.etymology_type != null && objData.etymology_type !== "")
+    {
+      if (objData.etymology_type == 'фоноидеограмма')
+      {
+        fncSetText('idEtymologyType', objData.etymology_type + ':');
+        fncSetText('idEtymologySemantic', objData.etymology_semantic);
+        fncSetText('idEtymologyPhonetic', objData.etymology_phonetic);
+      }
+      else
+      {
+        fncSetText('idEtymologyType', objData.etymology_type);
+        document.getElementById('idEtymologySemantic').style.display = 'none';
+        document.getElementById('idEtymologyPhonetic').style.display = 'none';
+      }
+    }
+    else
+    {
+      document.getElementById('idEtymology').style.display = 'none';
+    }
+
+/*--------------------------------------------------------------------------*/
+
+    const strPinyin = objData.pinyin;
     const objSound  = document.getElementById('idHanziSound');
 
     if (strPinyin && objSound)
@@ -390,11 +490,19 @@ async function fncProcessHanzi()
         fncPlayHanzi(strPinyin);
       });
     }
+
+//  Medians
+//    await objStrokes.getCharacterData();   // wait until Hanzi Writer has drawn its own group
+//    fncDrawMedians(objData.medians);
+
   }
   catch (objError)
   {
     console.error('Failed to load hanzi data:', objError);
   }
+
+
+
 }
 
 /*--------------------------------------------------------------------------*/

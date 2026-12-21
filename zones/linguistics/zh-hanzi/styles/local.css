@@ -1,5 +1,5 @@
 /*--------------------------------------------------------------------------*/
-/* Hanzi Grid                                                              */
+/* Hanzi Grid                                                               */
 /*--------------------------------------------------------------------------*/
 
 #idGridTargetWrapper
@@ -17,74 +17,6 @@
 .clGridInner
 {
   stroke:               light-dark(#dddddd, #333333);
-}
-
-/*--------------------------------------------------------------------------*/
-/* Hanzi Strokes                                                            */
-/*--------------------------------------------------------------------------*/
-
-
-.clHanziInfoHeader
-{
-  color:                #888888;
-  margin:               0.000rem 0.000rem 0.000rem 1.000rem;
-  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
-}
-
-.clHanziInfoText
-{
-  margin:               0.200rem 0.000rem 0.500rem 2.000rem;
-  padding:              0.000rem 0.000rem 0.600rem 0.000rem;
-}
-
-/*--------------------------------------------------------------------------*/
-/* Hanyu Dictionary                                                         */
-/*--------------------------------------------------------------------------*/
-
-.clHanyuHanzi
-{
-  margin:               1.250rem 0.000rem 0.000rem 0.000rem;
-  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
-}
-
-.clHanyuPinyin
-{
-  color:                #555555;
-  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
-  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
-}
-
-.clHanyuDescription
-{
-  border-bottom:        1px solid #999999;
-  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
-  padding:              0.000rem 0.000rem 1.000rem 0.000rem;
-}
-
-#idHanyuWrapperDiv01,
-#idHanyuWrapperDiv02,
-#idHanyuWrapperDiv03
-{
-  margin:               1.000rem 0.000rem 1.000rem 0.000rem;
-  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
-}
-
-#idHanyuWrapperDiv01 a,
-#idHanyuWrapperDiv02 a,
-#idHanyuWrapperDiv03 a
-{
-  /*
-   f ont-size:            200%;                                                                      *
-   font-weight:           bold;
-   */
-}
-
-#idHanyuDiv01,
-#idHanyuDiv02,
-#idHanyuDiv03
-{
-  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
-  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -183,6 +115,7 @@
   top:                  0.20rem;
 }
 
+/*
 #idSearchBox #idSearchClear
 {
   background-color:     #eeeeee !important;
@@ -199,6 +132,7 @@
   position:             relative;
   top:                  0.100rem;
 }
+*/
 
 input
 {
@@ -245,3 +179,221 @@ span[class^=clNav]
 }
 
 /*--------------------------------------------------------------------------*/
+
+#idSpaceDot01,
+#idSpaceDot02
+{
+  color:                light-dark(#aaaaaa, #555555);
+  font-size:            3.000rem;
+  font-weight:          normal;
+  position:             relative;
+  top:                  0.500rem;
+  margin:               0.000rem 0.600rem 0.000rem 0.600rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+/*--------------------------------------------------------------------------*/
+
+#idForm
+{
+  margin:               0.600rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idDecomposition
+{
+  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idRadical
+{
+  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+/*--------------------------------------------------------------------------*/
+
+#idMeaning
+{
+  margin:               1.000rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idZi
+{
+  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idZiType
+{
+  color:                light-dark(#aaaaaa, #555555);
+  font-size:            1.600rem;
+  font-weight:          normal;
+  position:             relative;
+  top:                  0.000rem;
+  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idZiAlternative
+{
+  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idZiVariant
+{
+  margin:               0.000rem 0.000rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idPinyin
+{
+  margin:               0.000rem 0.000rem 0.000rem 1.200rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idZiDict
+{
+  font-size:            1.200rem;
+  font-weight:          bold;
+  position:             relative;
+  top:                  0.000rem;
+  margin:               0.000rem 0.000rem 0.000rem 1.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+#idZiDict a,
+#idZiDict a:visited
+{
+  color:                light-dark(#aaaaaa, #555555);
+  text-decoration:      none;
+}
+
+#idZiDict a:hover
+{
+  color:                light-dark(#ff0000, #ff0000);
+  text-decoration:      none;
+}
+
+/*--------------------------------------------------------------------------*/
+
+#idTranslationEn
+{
+  margin:               0.000rem 0.000rem 0.000rem -0.400rem;
+  padding:              0.000rem 0.000rem 0.000rem  0.000rem;
+  text-transform:       lowercase;
+}
+
+#idTranslationRu
+{
+  margin:               0.000rem 0.000rem 0.000rem -0.400rem;
+  padding:              0.000rem 0.000rem 0.000rem  0.000rem;
+  text-transform:       lowercase;
+}
+
+#idTranslationEn:before,
+#idTranslationRu:before
+{
+  color:                light-dark(#aaaaaa, #555555);
+  content:              "《  ";
+  font-size:            0.800rem;
+  font-weight:          bold;
+}
+
+#idTranslationEn:after,
+#idTranslationRu:after
+{
+  color:                light-dark(#aaaaaa, #555555);
+  content:              "  》";
+  font-size:            0.800rem;
+  font-weight:          bold;
+}
+
+#idEtymologyHintEn
+{
+  margin:               0.600rem 0.000rem 0.000rem -0.400rem;
+  padding:              0.000rem 0.000rem 0.000rem  0.000rem;
+  text-transform:       lowercase;
+}
+
+#idEtymologyHintRu
+{
+  margin:               0.600rem 0.000rem 0.000rem -0.400rem;
+  padding:              0.000rem 0.000rem 0.000rem  0.000rem;
+  text-transform:       lowercase;
+}
+
+#idEtymologyHintEn:before,
+#idEtymologyHintRu:before
+{
+  color:                light-dark(#aaaaaa, #555555);
+  content:              "〈  ";
+  font-size:            0.800rem;
+  font-weight:          bold;
+}
+
+#idEtymologyHintEn:after,
+#idEtymologyHintRu:after
+{
+  color:                light-dark(#aaaaaa, #555555);
+  content:              "  〉";
+  font-size:            0.800rem;
+  font-weight:          bold;
+}
+
+/*--------------------------------------------------------------------------*/
+
+#idEtymology
+{
+  margin:               0.600rem 0.000rem 0.000rem -0.400rem;
+  padding:              0.000rem 0.000rem 0.000rem  0.000rem;
+}
+
+#idEtymology:before
+{
+  color:                light-dark(#aaaaaa, #555555);
+  content:              "（  ";
+  font-size:            0.800rem;
+  font-weight:          bold;
+}
+
+#idEtymology:after
+{
+  color:                light-dark(#aaaaaa, #555555);
+  content:              " ）";
+  font-size:            0.800rem;
+  font-weight:          bold;
+}
+
+#idEtymologySemantic,
+#idEtymologyPhonetic
+{
+  margin:               0.000rem 0.000rem 0.000rem 0.600rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+/*--------------------------------------------------------------------------*/
+
+/*
+#idMedians
+{
+  pointer-events:       none;
+}
+
+.clMedian
+{
+  fill:                 none;
+  stroke:               light-dark(#666666, #999999);
+  stroke-width:         1.500px;
+  stroke-linecap:       round;
+  stroke-linejoin:      round;
+  vector-effect:        non-scaling-stroke;
+}
+*/
+
+/*--------------------------------------------------------------------------*/
+
+
