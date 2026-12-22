@@ -358,7 +358,7 @@ async function fncProcessHanzi()
 
   const objColors = fncGetColors();
 
-  fncSetLink('idZiDict', 'https://bkrs.info/slovo.php?ch=' + encodeURIComponent(strHanzi), '＊');
+  fncSetLink('idZiDict', 'https://bkrs.info/slovo.php?ch=' + encodeURIComponent(strHanzi), '◎');
 
   const objDataPromise = fncLoadHanziData(strHanzi);
 
@@ -444,18 +444,16 @@ async function fncProcessHanzi()
 
     fncSetText('idPinyin', objData.pinyin);
 
-    fncSetText('idTranslationEn',     objData.translation_en);
     fncSetText('idTranslationRu',     objData.translation_ru);
+    fncSetText('idEtymologyHintRu',   objData.etymology_hint_ru);
 
-//    fncSetText('idEtymologyHintRu',   objData.etymology_hint_ru);
-
-    if (objData.etymology_hint_en != null && objData.etymology_hint_en !== "")
+    if (objData.etymology_hint_ru != null && objData.etymology_hint_ru !== "")
     {
-      fncSetText('idEtymologyHintEn',     objData.etymology_hint_en);
+      fncSetText('idEtymologyHintRu',     objData.etymology_hint_ru);
     }
     else
     {
-      document.getElementById('idEtymologyHintEn').style.display = 'none';
+      document.getElementById('idEtymologyHintRu').style.display = 'none';
     }
 
     if (objData.etymology_type != null && objData.etymology_type !== "")
