@@ -444,16 +444,16 @@ async function fncProcessHanzi()
 
     fncSetText('idPinyin', objData.pinyin);
 
-    fncSetText('idTranslationRu',     objData.translation_ru);
-    fncSetText('idEtymologyHintRu',   objData.etymology_hint_ru);
+    fncSetText('idTranslation', objData.translation);
+    fncSetText('idEtymologyHint', objData.etymology_hint);
 
-    if (objData.etymology_hint_ru != null && objData.etymology_hint_ru !== "")
+    if (objData.etymology_hint != null && objData.etymology_hint !== "")
     {
-      fncSetText('idEtymologyHintRu',     objData.etymology_hint_ru);
+      fncSetText('idEtymologyHint', objData.etymology_hint);
     }
     else
     {
-      document.getElementById('idEtymologyHintRu').style.display = 'none';
+      document.getElementById('idEtymologyHint').style.display = 'none';
     }
 
     if (objData.etymology_type != null && objData.etymology_type !== "")

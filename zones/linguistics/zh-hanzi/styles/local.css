@@ -280,14 +280,14 @@ span[class^=clNav]
 
 /*--------------------------------------------------------------------------*/
 
-#idTranslationRu
+#idTranslation
 {
   margin:               1.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
   text-transform:       lowercase;
 }
 
-#idTranslationRu:before
+#idTranslation:before
 {
   color:                light-dark(#aaaaaa, #555555);
   content:              "《  ";
@@ -295,7 +295,7 @@ span[class^=clNav]
   font-weight:          bold;
 }
 
-#idTranslationRu:after
+#idTranslation:after
 {
   color:                light-dark(#aaaaaa, #555555);
   content:              "  》";
@@ -303,14 +303,14 @@ span[class^=clNav]
   font-weight:          bold;
 }
 
-#idEtymologyHintRu
+#idEtymologyHint
 {
   margin:               0.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
   text-transform:       lowercase;
 }
 
-#idEtymologyHintRu:before
+#idEtymologyHint:before
 {
   color:                light-dark(#aaaaaa, #555555);
   content:              "〈  ";
@@ -318,7 +318,7 @@ span[class^=clNav]
   font-weight:          bold;
 }
 
-#idEtymologyHintRu:after
+#idEtymologyHint:after
 {
   color:                light-dark(#aaaaaa, #555555);
   content:              "  〉";
