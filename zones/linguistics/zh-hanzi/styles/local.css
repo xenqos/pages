@@ -287,6 +287,7 @@ span[class^=clNav]
   text-transform:       lowercase;
 }
 
+/*
 #idTranslation:before
 {
   color:                light-dark(#aaaaaa, #555555);
@@ -302,6 +303,7 @@ span[class^=clNav]
   font-size:            0.800rem;
   font-weight:          bold;
 }
+*/
 
 #idEtymologyHint
 {
@@ -310,6 +312,7 @@ span[class^=clNav]
   text-transform:       lowercase;
 }
 
+/*
 #idEtymologyHint:before
 {
   color:                light-dark(#aaaaaa, #555555);
@@ -325,6 +328,7 @@ span[class^=clNav]
   font-size:            0.800rem;
   font-weight:          bold;
 }
+*/
 
 /*--------------------------------------------------------------------------*/
 
@@ -334,6 +338,7 @@ span[class^=clNav]
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
 }
 
+/*
 #idEtymology:before
 {
   color:                light-dark(#aaaaaa, #555555);
@@ -349,11 +354,28 @@ span[class^=clNav]
   font-size:            0.800rem;
   font-weight:          bold;
 }
+*/
 
 #idEtymologySemantic,
 #idEtymologyPhonetic
 {
   margin:               0.000rem 0.000rem 0.000rem 0.600rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+/*--------------------------------------------------------------------------*/
+
+#idTranslation:before,
+#idEtymologyHint:before,
+#idEtymology:before
+{
+  color:                light-dark(#aaaaaa, #555555);
+  content:              "·";
+  font-size:            2.000rem;
+  font-weight:          bold;
+  position:             relative;
+  top:                  0.400rem;
+  margin:               0.000rem 0.400rem 0.000rem 0.400rem;
   padding:              0.000rem 0.000rem 0.000rem 0.000rem;
 }
 
