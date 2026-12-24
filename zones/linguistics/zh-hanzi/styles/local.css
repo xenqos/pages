@@ -284,26 +284,7 @@ span[class^=clNav]
 {
   margin:               1.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
-  text-transform:       lowercase;
 }
-
-/*
-#idTranslation:before
-{
-  color:                light-dark(#aaaaaa, #555555);
-  content:              "《  ";
-  font-size:            0.800rem;
-  font-weight:          bold;
-}
-
-#idTranslation:after
-{
-  color:                light-dark(#aaaaaa, #555555);
-  content:              "  》";
-  font-size:            0.800rem;
-  font-weight:          bold;
-}
-*/
 
 #idEtymologyHint
 {
@@ -312,24 +293,6 @@ span[class^=clNav]
   text-transform:       lowercase;
 }
 
-/*
-#idEtymologyHint:before
-{
-  color:                light-dark(#aaaaaa, #555555);
-  content:              "〈  ";
-  font-size:            0.800rem;
-  font-weight:          bold;
-}
-
-#idEtymologyHint:after
-{
-  color:                light-dark(#aaaaaa, #555555);
-  content:              "  〉";
-  font-size:            0.800rem;
-  font-weight:          bold;
-}
-*/
-
 /*--------------------------------------------------------------------------*/
 
 #idEtymology
@@ -337,24 +300,6 @@ span[class^=clNav]
   margin:               0.600rem 0.000rem 0.000rem -0.800rem;
   padding:              0.000rem 0.000rem 0.000rem  0.000rem;
 }
-
-/*
-#idEtymology:before
-{
-  color:                light-dark(#aaaaaa, #555555);
-  content:              "（  ";
-  font-size:            0.800rem;
-  font-weight:          bold;
-}
-
-#idEtymology:after
-{
-  color:                light-dark(#aaaaaa, #555555);
-  content:              " ）";
-  font-size:            0.800rem;
-  font-weight:          bold;
-}
-*/
 
 #idEtymologySemantic,
 #idEtymologyPhonetic
@@ -378,6 +323,7 @@ span[class^=clNav]
   margin:               0.000rem 0.400rem 0.000rem 0.400rem;
   padding:              0.000rem 0.000rem 0.000rem 0.000rem;
 }
+
 
 /*--------------------------------------------------------------------------*/
 
