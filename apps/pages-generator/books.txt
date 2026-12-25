@@ -14,12 +14,12 @@ philosophy/yi-jing                ;  0  ;  Yi Jing
 #  Linguistics - Chinese
 #-----------------------------------------------------------------------------
 
-linguistics/zh-core               ;  0  ;  Core
 linguistics/zh-lexicon            ;  1  ;  Лексика
-linguistics/zh-grammar            ;  0  ;  Grammar
-linguistics/zh-strokes            ;  0  ;  Strokes
-linguistics/zh-groups             ;  0  ;  Groups
-linguistics/zh-conversations      ;  0  ;  Conversations
+linguistics/zh-phonetics          ;  0  ;  Фонетика
+linguistics/zh-graphics           ;  1  ;  Графика
+linguistics/zh-groups             ;  0  ;  Группы
+linguistics/zh-conversations      ;  0  ;  Разговоры
+linguistics/zh-core               ;  0  ;  Core
 
 #-----------------------------------------------------------------------------
 #  Linguistics - English
