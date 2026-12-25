@@ -984,6 +984,28 @@ q.x::after { content: url("../images/suits/nosuit.svg"); }
   letter-spacing:           0.260rem;
 }
 
+.za
+{
+  color:                light-dark(#aaaaaa, #777777);
+  font-size:            1.200rem;
+  font-weight:          normal;
+  position:             relative;
+  top:                 -0.100rem;
+  margin:               0.000rem 0.200rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
+.zv
+{
+  color:                light-dark(#aaaaaa, #777777);
+  font-size:            3.000rem;
+  font-weight:          normal;
+  position:             relative;
+  top:                  0.600rem;
+  margin:               0.000rem 0.200rem 0.000rem 0.000rem;
+  padding:              0.000rem 0.000rem 0.000rem 0.000rem;
+}
+
 .clHanziBig
 {
   /*

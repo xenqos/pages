@@ -6,7 +6,7 @@ philosophy/buddhism               ;  0  ;  Buddhism
 philosophy/dao-de-jing-ru         ;  0  ;  Dao De Jing (ru)
 philosophy/dao-de-jing-zh         ;  0  ;  Dao De Jing (zh)
 philosophy/stratagems             ;  0  ;  Stratagems
-philosophy/tai-ji-fu-zhong-wen    ;  1  ;  Tai Ji - Fu Zhong Wen
+philosophy/tai-ji-fu-zhong-wen    ;  0  ;  Tai Ji - Fu Zhong Wen
 philosophy/tai-ji-moy-lin-shin    ;  0  ;  Tai Ji - Moy Lin Shin
 philosophy/yi-jing                ;  0  ;  Yi Jing
 
@@ -15,7 +15,7 @@ philosophy/yi-jing                ;  0  ;  Yi Jing
 #-----------------------------------------------------------------------------
 
 linguistics/zh-core               ;  0  ;  Core
-linguistics/zh-lexicon            ;  0  ;  Лексика
+linguistics/zh-lexicon            ;  1  ;  Лексика
 linguistics/zh-grammar            ;  0  ;  Grammar
 linguistics/zh-strokes            ;  0  ;  Strokes
 linguistics/zh-groups             ;  0  ;  Groups
@@ -45,14 +45,6 @@ linguistics/bg-phrases            ;  0  ;  Фрази
 linguistics/bg-verbs              ;  0  ;  Глаголи
 linguistics/bg-berlitz            ;  0  ;  Berlitz
 linguistics/bg-conversations      ;  0  ;  Разговори
-
-#-----------------------------------------------------------------------------
-#  Linguistics - Українська
-#-----------------------------------------------------------------------------
-
-linguistics/uk-words              ;  0  ;  Слова
-linguistics/uk-grammar            ;  0  ;  Граматика
-linguistics/uk-conversations      ;  0  ;  Розмови
 
 #-----------------------------------------------------------------------------
 #  Linguistics - Graphomania

@@ -412,6 +412,10 @@ async function fncProcessHanzi()
     {
       fncSetText('idZiType', '◂');
     }
+    else
+    {
+      document.getElementById('idZiType').style.display = 'none';
+    }
 
     objSpan = document.createElement('span');
     objSpan.className = 'clTone' + objData.tone;
