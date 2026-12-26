@@ -363,11 +363,11 @@ th, td
 
 table, th, td
 {
-  border:               1px solid light-dark(#cccccc, #888888);
+  border:               1px solid light-dark(#cccccc, #444444);
   border-collapse:      collapse;
   color:                light-dark(#000000, #ffffff);
   text-align:           left;
-  vertical-align:       top;
+  vertical-align:       middle;
 }
 
 th
@@ -986,7 +986,7 @@ q.x::after { content: url("../images/suits/nosuit.svg"); }
 
 .za
 {
-  color:                light-dark(#aaaaaa, #777777);
+  color:                light-dark(#aaaaaa, #444444);
   font-size:            1.200rem;
   font-weight:          normal;
   position:             relative;
@@ -997,7 +997,7 @@ q.x::after { content: url("../images/suits/nosuit.svg"); }
 
 .zv
 {
-  color:                light-dark(#aaaaaa, #777777);
+  color:                light-dark(#aaaaaa, #444444);
   font-size:            3.000rem;
   font-weight:          normal;
   position:             relative;
