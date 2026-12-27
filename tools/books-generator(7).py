@@ -8,15 +8,15 @@ import sys
 
 # ------------------------------------------------------------------------------
 
-DIR_PREFIX = "../../zones"
-DIR_TEMPLATES = "../../templates"
+DIR_PREFIX = "../zones"
+DIR_TEMPLATES = "../templates"
 DIR_NAME_PAGES = "pages"
 DIR_NAME_SOURCES = "sources"
 DIR_NAME_SOUNDS = "sounds"
 FILE_NAME_INDEX = "index.html"
 FILE_NAME_PAGE = "page.html"
 
-FILE_BOOKS_INDEX = "../../data/books.txt"
+FILE_BOOKS_INDEX = "../data/config-files/books-generator.txt"
 
 EXT_HTML = "html"
 EXT_SOUND = ""
@@ -99,6 +99,10 @@ def get_index(path, title):
 
     with open(file_index, "w", encoding="utf-8", newline="") as file:
         file.write(page)
+
+
+def get_pages(path, title):
+    print(path, title)
 
 
 def main():

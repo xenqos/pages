@@ -8,15 +8,15 @@ use feature 'state';
 
 #-----------------------------------------------------------
 
-my $dir_prefix       = '../../zones';
-my $dir_templates    = '../../templates';
+my $dir_prefix       = '../zones';
+my $dir_templates    = '../templates';
 my $dir_name_pages   = 'pages';
 my $dir_name_sources = 'sources';
 my $dir_name_sounds  = 'sounds';
 my $file_name_index  = 'index.html';
 my $file_name_page   = 'page.html';
 
-my $file_books_index = '../../data/books.txt';
+my $file_books_index = '../data/config-files/books-generator.txt';
 
 my $ext_html         = 'html';
 my $ext_sound        = '';

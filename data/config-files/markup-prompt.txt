@@ -1,0 +1,29 @@
+Update the markup description to match the attached generator script.
+
+Inputs:
+- The generator script (books-generator*.py). It is the only source of truth.
+- The current markup-rules*.txt. Use it for layout and style only.
+
+Steps:
+1. Read the whole script. Cover get_markdown, and also the markup handled
+   by get_index and get_pages (index headers, link text, page audio, MathJax).
+2. Compare every rule in the script with the description. Find rules that
+   are missing, obsolete or wrong.
+3. Run get_markdown on a sample of every syntax form, including forms with
+   and without trailing delimiters and rules that may override each other.
+   For index and page rules, run get_index and get_pages on temporary
+   sample files. Document what the output shows, not what the old
+   description or the code comments say.
+4. Write the new description as markup-rules.txt. Keep the existing section
+   order, headings, indentation and wording wherever they are still correct.
+   Add new sections next to related ones.
+5. Do not change the script, and do not suggest code improvements.
+
+Reply with:
+- The updated markup-rules.txt as a file.
+- A short list of what was added, removed and changed.
+- Any syntax that does not behave as it appears to be intended, with the
+  input and the actual result. Report it only; do not fix it.
+- Anything you could not verify by running it.
+
+If either input file is missing, ask for it before starting.
