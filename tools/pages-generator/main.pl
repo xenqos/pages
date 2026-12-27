@@ -16,7 +16,7 @@ my $dir_name_sounds  = 'sounds';
 my $file_name_index  = 'index.html';
 my $file_name_page   = 'page.html';
 
-my $file_books_index = './books.txt';
+my $file_books_index = '../../data/books.txt';
 
 my $ext_html         = 'html';
 my $ext_sound        = '';

@@ -3,6 +3,7 @@
 /*--------------------------------------------------------------------------*/
 
 var strUrl = document.URL;
+const basePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
 
 /*--------------------------------------------------------------------------*/
 /* Reload Page                                                              */
@@ -211,7 +212,9 @@ function getFullScreen(objElement)
 
 /*--------------------------------------------------------------------------*/
 
-var strHanziSoundsDir = '../../zh-resources/sounds/';
+// var strHanziSoundsDir = '../../zh-resources/sounds/';
+// var strHanziSoundsDir = '/data/sounds/';
+var strHanziSoundsDir = basePath + '/data/sounds/';
 var strSoundType = 'opus';
 
 var objAudio = new Audio();
@@ -252,7 +255,7 @@ function fncOnLoad(objParameter)
   const strHanzi = strText.trim();
   if (!strHanzi) return;
 
-  const basePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
+//  const basePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
   window.location.href = basePath + '/zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
 }
 
