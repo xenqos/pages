@@ -3,7 +3,7 @@
 /*--------------------------------------------------------------------------*/
 
 var strUrl = document.URL;
-const basePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
+const strBasePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
 
 /*--------------------------------------------------------------------------*/
 /* Reload Page                                                              */
@@ -212,9 +212,7 @@ function getFullScreen(objElement)
 
 /*--------------------------------------------------------------------------*/
 
-// var strHanziSoundsDir = '../../zh-resources/sounds/';
-// var strHanziSoundsDir = '/data/sounds/';
-var strHanziSoundsDir = basePath + '/data/sounds/';
+var strHanziSoundsDir = strBasePath + '/data/zi-sounds/';
 var strSoundType = 'opus';
 
 var objAudio = new Audio();
@@ -255,8 +253,8 @@ function fncOnLoad(objParameter)
   const strHanzi = strText.trim();
   if (!strHanzi) return;
 
-//  const basePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
-  window.location.href = basePath + '/zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
+//  const strBasePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
+  window.location.href = strBasePath + '/zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -305,7 +303,8 @@ function fncGetColors()
 
 async function fncLoadHanziData(strHanzi)
 {
-  const objResponse = await fetch('../../zh-resources/files/' + encodeURIComponent(strHanzi) + '.json.gz');
+//  const objResponse = await fetch('../../zh-resources/files/' + encodeURIComponent(strHanzi) + '.json.gz');
+  const objResponse = await fetch(strBasePath + '/data/zi-attributes/' + encodeURIComponent(strHanzi) + '.json.gz');
   if (!objResponse.ok) throw new Error('HTTP ' + objResponse.status);
 
   const objStream = objResponse.body.pipeThrough(new DecompressionStream('gzip'));
@@ -505,9 +504,6 @@ async function fncProcessHanzi()
   {
     console.error('Failed to load hanzi data:', objError);
   }
-
-
-
 }
 
 /*--------------------------------------------------------------------------*/
