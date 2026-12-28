@@ -1,62 +1,61 @@
 #-----------------------------------------------------------------------------
-#  Philosophy
+#  Daojia
 #-----------------------------------------------------------------------------
 
-philosophy/buddhism               ;  0  ;  Buddhism
-philosophy/dao-de-jing-ru         ;  0  ;  Dao De Jing (ru)
-philosophy/dao-de-jing-zh         ;  0  ;  Dao De Jing (zh)
-philosophy/stratagems             ;  0  ;  Stratagems
-philosophy/tai-ji-fu-zhong-wen    ;  0  ;  Tai Ji - Fu Zhong Wen
-philosophy/tai-ji-moy-lin-shin    ;  0  ;  Tai Ji - Moy Lin Shin
-philosophy/yi-jing                ;  0  ;  Yi Jing
+daojia/dao-de-jing-ru         ;  0  ;  Dao De Jing (ru)
+daojia/dao-de-jing-zh         ;  0  ;  Dao De Jing (zh)
+daojia/stratagems             ;  0  ;  Stratagems
+daojia/tai-ji-fu-zhong-wen    ;  0  ;  Tai Ji - Fu Zhong Wen
+daojia/tai-ji-moy-lin-shin    ;  0  ;  Tai Ji - Moy Lin Shin
+daojia/yi-jing                ;  0  ;  Yi Jing
 
 #-----------------------------------------------------------------------------
-#  Linguistics - Chinese
+#  Lingvo - Chinese
 #-----------------------------------------------------------------------------
 
-linguistics/zh-lexicon            ;  1  ;  Лексика
-linguistics/zh-phonetics          ;  0  ;  Фонетика
-linguistics/zh-graphics           ;  0  ;  Графика
-linguistics/zh-groups             ;  1  ;  Группы
-linguistics/zh-conversations      ;  0  ;  Разговоры
-linguistics/zh-core               ;  0  ;  Core
+lingvo/zh-lexicon             ;  1  ;  Лексика
+lingvo/zh-phonetics           ;  0  ;  Фонетика
+lingvo/zh-graphics            ;  0  ;  Графика
+lingvo/zh-groups              ;  1  ;  Группы
+lingvo/zh-conversations       ;  0  ;  Разговоры
+lingvo/zh-core                ;  0  ;  Core
 
 #-----------------------------------------------------------------------------
-#  Linguistics - English
+#  Lingvo - English
 #-----------------------------------------------------------------------------
 
-linguistics/en-phonetics          ;  0  ;  Phonetics
-linguistics/en-orthography        ;  0  ;  Orthography
-linguistics/en-grammar            ;  0  ;  Grammar
-linguistics/en-grammar-outline    ;  0  ;  Grammar Outline
-linguistics/en-phrases            ;  0  ;  Phrases
-linguistics/en-words              ;  0  ;  Words
-linguistics/en-conversations      ;  0  ;  Conversations
-linguistics/en-verbs-irregular    ;  0  ;  Irregular Verbs
-linguistics/en-verbs-phrasal      ;  0  ;  Phrasal Verbs
+lingvo/en-phonetics           ;  0  ;  Phonetics
+lingvo/en-orthography         ;  0  ;  Orthography
+lingvo/en-grammar             ;  0  ;  Grammar
+lingvo/en-grammar-outline     ;  0  ;  Grammar Outline
+lingvo/en-phrases             ;  0  ;  Phrases
+lingvo/en-words               ;  0  ;  Words
+lingvo/en-conversations       ;  0  ;  Conversations
+lingvo/en-verbs-irregular     ;  0  ;  Irregular Verbs
+lingvo/en-verbs-phrasal       ;  0  ;  Phrasal Verbs
 
 #-----------------------------------------------------------------------------
-#  Linguistics - Български
+#  Lingvo - Български
 #-----------------------------------------------------------------------------
 
-linguistics/bg-grammar            ;  0  ;  Граматика
-linguistics/bg-words              ;  0  ;  Думи
-linguistics/bg-phrases            ;  0  ;  Фрази
-linguistics/bg-verbs              ;  0  ;  Глаголи
-linguistics/bg-berlitz            ;  0  ;  Berlitz
-linguistics/bg-conversations      ;  0  ;  Разговори
+lingvo/bg-grammar             ;  0  ;  Граматика
+lingvo/bg-words               ;  0  ;  Думи
+lingvo/bg-phrases             ;  0  ;  Фрази
+lingvo/bg-verbs               ;  0  ;  Глаголи
+lingvo/bg-berlitz             ;  0  ;  Berlitz
+lingvo/bg-conversations       ;  0  ;  Разговори
 
 #-----------------------------------------------------------------------------
-#  Linguistics - Graphomania
+#  Lingvo - Graphomania
 #-----------------------------------------------------------------------------
 
-linguistics/gr-poems              ;  0  ;  Poems
+lingvo/gr-poems               ;  0  ;  Poems
 
 #-----------------------------------------------------------------------------
 #  Poker
 #-----------------------------------------------------------------------------
 
-poker/principles                  ;  0  ;  Principles
-poker/mathematics                 ;  0  ;  Mathematics
+poker/principles              ;  0  ;  Principles
+poker/mathematics             ;  0  ;  Mathematics
 
 #-----------------------------------------------------------------------------
