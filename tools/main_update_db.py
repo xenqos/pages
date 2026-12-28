@@ -1,6 +1,10 @@
+#!/usr/bin/env python
+
 import csv
 import sqlite3
 from pathlib import Path
+
+# TEST WITH NEW CONSTANTS!
 
 CSV_FILE = "../data/zi-database/ru/9001-9574-ru.csv"
 DATABASE = "../data/zi-database/hanzi.sqlite"

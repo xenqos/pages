@@ -452,6 +452,7 @@ async function fncProcessHanzi()
 
     fncSetText('idTranslation', objData.translation);
     fncSetText('idEtymologyHint', objData.etymology_hint);
+    fncSetText('idRank', objData.rank);
 
     if (objData.etymology_hint != null && objData.etymology_hint !== "")
     {

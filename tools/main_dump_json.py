@@ -20,7 +20,7 @@ DATABASE = "../data/zi-database/hanzi.sqlite"
 TABLE = "hanzi"
 
 DIRECTORY = "/mnt/data/Temp/files"
-# DIRECTORY = "../files"
+# DIRECTORY = "../data/zi-attributes"
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DB_PATH = (SCRIPT_DIR / DATABASE).resolve()

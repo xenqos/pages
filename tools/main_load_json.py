@@ -4,6 +4,8 @@ import json
 import os
 import sqlite3
 
+# TEST WITH NEW CONSTANTS!
+
 DIRECTORY = "/mnt/data/Development/zones/linguistics/zh-resources/strokes"
 DATABASE = "/home/lux/.scripts/apps/hanzi-russificator/database/hanzi-15.sqlite"
 TABLE = "hanzi"

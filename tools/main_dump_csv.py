@@ -1,9 +1,13 @@
 #!/usr/bin/env python
 
+#!/usr/bin/env python
+
 import csv
 import re
 import sqlite3
 from pathlib import Path
+
+# TEST WITH NEW CONSTANTS!
 
 RANGE = "9001-9574"                  # rank range to dump, inclusive: 'first-last'
 DATABASE = "../data/zi-database/hanzi.sqlite"
