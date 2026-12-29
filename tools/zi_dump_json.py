@@ -6,7 +6,6 @@ import os
 import re
 import sqlite3
 import sys
-from pathlib import Path
 
 # Which rows to dump when there are no command-line arguments:
 #   ""          all rows
@@ -16,14 +15,11 @@ from pathlib import Path
 # A command-line argument, if given, overrides this value.
 RANKS = "3-5"
 
-DATABASE = "../data/zi-database/hanzi.sqlite"
+FILE_DATABASE = "../data/zi-database/zi.sqlite"
 TABLE = "hanzi"
 
-DIRECTORY = "/mnt/data/Temp/files"
-# DIRECTORY = "../data/zi-attributes"
-
-SCRIPT_DIR = Path(__file__).resolve().parent
-DB_PATH = (SCRIPT_DIR / DATABASE).resolve()
+DIR_OUTPUT = "/mnt/data/Temp/files"
+# DIR_OUTPUT = "../data/zi-attributes"
 
 # Fields to export, in output order (these are also the key names in the JSON files)
 EXPORT_FIELDS = [
@@ -120,7 +116,7 @@ elif rank_range is not None:
 else:
     query, params = f'SELECT * FROM "{TABLE}" ORDER BY "rank"', ()
 
-conn = sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri=True)
+conn = sqlite3.connect(FILE_DATABASE)
 cursor = conn.cursor()
 
 cursor.execute(query, params)
@@ -131,7 +127,7 @@ missing = [f for f in EXPORT_FIELDS if f.lower() not in columns_lower]
 if missing:
     raise SystemExit(f'Columns not found in table "{TABLE}": {", ".join(missing)}')
 
-os.makedirs(DIRECTORY, exist_ok=True)
+os.makedirs(DIR_OUTPUT, exist_ok=True)
 
 written = 0
 found_ranks = set()
@@ -166,7 +162,7 @@ for row in cursor:
 
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
-    path = os.path.join(DIRECTORY, f"{zi}.json.gz")
+    path = os.path.join(DIR_OUTPUT, f"{zi}.json.gz")
     with open(path, "wb") as raw:
         # Same as gzip -9 -n: maximum compression, no file name or timestamp in the header
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw,
