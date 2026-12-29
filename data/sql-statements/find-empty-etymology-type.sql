@@ -1,0 +1,1 @@
+select rank, zi from hanzi where etymology_type is null;

@@ -16,7 +16,7 @@ DIR_NAME_SOUNDS = "sounds"
 FILE_NAME_INDEX = "index.html"
 FILE_NAME_PAGE = "page.html"
 
-FILE_BOOKS_INDEX = "../data/config-files/books-generator.txt"
+FILE_BOOKS_INDEX = "../data/configs/books-generator.txt"
 
 EXT_HTML = "html"
 EXT_SOUND = ""

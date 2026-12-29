@@ -254,7 +254,7 @@ function fncOnLoad(objParameter)
   if (!strHanzi) return;
 
 //  const strBasePath = window.location.hostname === 'xenqos.github.io' ? '/pages' : '';
-  window.location.href = strBasePath + '/zones/linguistics/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
+  window.location.href = strBasePath + '/zones/lingvo/zh-hanzi/pages/hanzi.html?hanzi=' + encodeURIComponent(strHanzi);
 }
 
 /*--------------------------------------------------------------------------*/
