@@ -51,6 +51,19 @@ lingvo/fr-phrases-cliches     ;  0  ;  Phrases cliches
 lingvo/fr-conversations       ;  0  ;  Conversations
 
 #-----------------------------------------------------------------------------
+#  Linguistics - Deutsch
+#-----------------------------------------------------------------------------
+
+lingvo/de-phonetics           ;  0  ;  Phonetik
+lingvo/de-grammar             ;  0  ;  Grammatik
+lingvo/de-words               ;  0  ;  Wörter
+lingvo/de-nouns               ;  0  ;  Nomen
+lingvo/de-adverbs             ;  0  ;  Adverbien
+lingvo/de-verbs               ;  0  ;  Verben
+lingvo/de-strong-verbs        ;  0  ;  Starken Verben
+lingvo/de-conversations       ;  0  ;  Gespräche
+
+#-----------------------------------------------------------------------------
 #  Lingvo - Български
 #-----------------------------------------------------------------------------
 
