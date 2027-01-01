@@ -38,11 +38,11 @@ const arrWinRates =
 
 /*--------------------------------------------------------------------------------------------------*/
 
-const strRevealedColor           = '#cc0000';
-const strRevealedBackgroundColor = '#ffffff';
+const strRevealedColor           = 'light-dark(#000000, #ffffff)';
+const strRevealedBackgroundColor = 'light-dark(#ffffff, #000000)';
 
-const strHiddenColor             = '#e0e0e0';
-const strHiddenBackgroundColor   = '#e0e0e0';
+const strHiddenColor             = 'light-dark(#ffffff, #000000)';
+const strHiddenBackgroundColor   = 'light-dark(#ffffff, #000000)';
 
 const strImagePrefix = '../../../images/cards/';
 const strImageSuffix = '.svg';
@@ -73,6 +73,11 @@ async function fncDealCards()
   const numValidEnd = Math.min(numRangeEnd, arrKeys.length - 1);
 
   const arrSubsetKeys = arrKeys.slice(numValidStart, numValidEnd + 1);
+
+  const objElementAnswer = document.getElementById('idWinRate');
+
+  objElementAnswer.style.color = strHiddenColor;
+  objElementAnswer.style.backgroundColor = strHiddenBackgroundColor;
 
   if (arrSubsetKeys.length === 0)
   {

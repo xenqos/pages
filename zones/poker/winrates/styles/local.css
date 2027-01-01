@@ -47,8 +47,8 @@
 
 #idWinRate
 {
-  color:                light-dark(#cc0000, #cc0000);
-  background-color:     light-dark(#ffffff, #141414);
+  color:                light-dark(#ffffff, #000000);
+  background-color:     light-dark(#ffffff, #000000);
   border:               1px solid #888888;
   border-radius:        0.400rem;
   margin:               0.000rem 0.000rem 2.000rem 0.000rem;
@@ -80,7 +80,11 @@
 
 .clCard
 {
-  width:                30%;
+  width:                20%;
 }
+
+/*-----------------------------------------------------------------------------------------------*/
+
+@media screen and (max-width: 1264px) and (orientation : portrait) { .clCard  { width: 40.00% !important; } }
 
 /*-----------------------------------------------------------------------------------------------*/
